@@ -36,7 +36,10 @@ For each problem, the focus is to:
 - Pattern 09 preliminary core coverage includes six covered problems; Find Median from Data Stream is intentionally deferred to revision, and the chapter README records guided/reference/independent status per problem.
 - Pattern 10 preliminary core coverage includes nine tree problems spanning recursive DFS, recursion-stack reasoning, BFS level traversal, and subtree composition; independent revision remains separate from chapter completion.
 - Pattern 11 preliminary core coverage includes six BST problems spanning ordered search, global validation, inorder ordering, BST LCA, insertion, and minimum adjacent difference; Delete Node in a BST is intentionally deferred to revision.
-- Next pattern: **12 — Graph DFS and BFS**.
+- Progress: **11 of 23 chapters** have preliminary/core coverage; 12 remain planned (including the next chapter).
+- Current practice: mixed Easy to Easy/Medium problems from covered patterns; prioritize independent correctness before speed.
+- Next new pattern: **12 — Intervals**, followed by **13 — Graph DFS and BFS** when new-pattern study resumes.
+- Interview preparation priority: Mandatory, Recommended, or Optional for predominantly Easy/Medium coding interviews; see the [roadmap](ROADMAP.md).
 - Problem index: [LeetCode problems](problems/leetcode/)
 - Full learning plan: [ROADMAP.md](ROADMAP.md)
 
