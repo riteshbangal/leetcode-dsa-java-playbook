@@ -9,6 +9,7 @@ Composite problems combine multiple previously learned data structures and algor
 | [MRU Cache](mru-cache/) | Hashing + doubly linked list | Reference variation of LRU |
 | [FIFO Cache](fifo-cache/) | Hashing + queue | Reference solution; independent practice pending |
 | [Insert Delete GetRandom O(1)](insert-delete-getrandom/) | Hashing + ArrayList + swap and remove | Reference solution; independent practice pending |
+| [Time-Based Key-Value Store](time-based-key-value-store/) | Hashing + ArrayList + binary search | Reference solution; independent practice pending |
 
 ## Learning workflow
 
