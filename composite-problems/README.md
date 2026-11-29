@@ -7,6 +7,7 @@ Composite problems combine multiple previously learned data structures and algor
 | [LRU Cache](lru-cache/) | Hashing + doubly linked list | Reference solution; independent practice pending |
 | [LFU Cache](lfu-cache/) | Hashing + ordered frequency buckets | Reference solution; independent practice pending |
 | [MRU Cache](mru-cache/) | Hashing + doubly linked list | Reference variation of LRU |
+| [FIFO Cache](fifo-cache/) | Hashing + queue | Reference solution; independent practice pending |
 
 ## Learning workflow
 
