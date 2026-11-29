@@ -1,8 +1,19 @@
 # MRU Cache
 
-**Learning status:** Reference variation of [LRU Cache](../lru-cache/).
+**Related LeetCode problem:** [LeetCode 146 — LRU Cache](https://leetcode.com/problems/lru-cache/) · Medium  
+**MRU-specific reference:** [MRU Cache Java Implementation (LeetCode Discuss)](https://leetcode.com/discuss/post/1055998/mru-cache-java-implementation/) · Interview variation, not a numbered LeetCode problem.
 
-Most Recently Used (MRU) evicts the most recently accessed existing entry when a new key is inserted into a full cache.
+**Learning status:** Reference implementation and walkthrough; independent implementation pending.
+
+## Problem statement
+
+Build a fixed-capacity cache that evicts the most recently used existing entry when inserting a new key into a full cache.
+
+- `MRUCache(int capacity)`: initialize a cache with positive capacity.
+- `int get(int key)`: return the value, or -1 if missing. A hit refreshes recency.
+- `void put(int key, int value)`: insert or update a key, making it most recently used. If inserting a new key into a full cache, first evict the most recently used existing entry.
+
+Both operations must take O(1) average time. This is a variation of [LRU Cache](../lru-cache/), using the same data structures with a different eviction policy.
 
 ## What stays the same?
 
