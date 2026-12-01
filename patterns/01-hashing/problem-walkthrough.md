@@ -1,1372 +1,445 @@
-# Hashing Problem Revision Notes
+# Hashing — Problem Walkthrough
 
-> Revision flow used for every problem:
->
-> ```text
-> Problem statement
->       ↓
-> Important clues
->       ↓
-> Candidate pattern
->       ↓
-> Invariant
->       ↓
-> What information must be remembered?
->       ↓
-> Choose data structure
->       ↓
-> Algorithm
->       ↓
-> Key Java
->       ↓
-> Time + Space
-> ```
+For each problem, identify what must be remembered: membership, frequency, index, or a grouping key. State what the set or map represents before deriving the algorithm.
 
----
+Indices start at `0`; hash operations are assumed to take expected `O(1)` time. Links marked TODO point to existing Java stubs; the pseudocode documents the intended solution.
 
-## Implemented Java Files
+## 1. Contains Duplicate
 
-- [ContainsDuplicate.java](ContainsDuplicate.java)
-- [TwoSum.java](TwoSum.java)
-- [ValidAnagram.java](ValidAnagram.java)
-- [UniqueCommonElements.java](UniqueCommonElements.java)
-- [FirstLastOccurrenceTracking.java](FirstLastOccurrenceTracking.java)
-- [FirstUniqueCharacter.java](FirstUniqueCharacter.java)
-- [LongestConsecutiveSequence.java](LongestConsecutiveSequence.java)
-- [GroupAnagrams.java](GroupAnagrams.java)
-- [MatchingDifferenceByK.java](MatchingDifferenceByK.java)
-- [FirstDuplicateValue.java](FirstDuplicateValue.java)
-- [FirstThirdOccurrence.java](FirstThirdOccurrence.java)
-- [ContainsNearbyDuplicate.java](ContainsNearbyDuplicate.java)
-
----
-
-# 1. Contains Duplicate
-
-## Problem statement
-
-Given an unsorted integer array, return `true` if any value appears at least twice.
-
-Java file: [ContainsDuplicate.java](ContainsDuplicate.java)
-
-Example:
-
-```text
-[3, 6, 8, 6] → true
-[3, 6, 8]    → false
-```
-
-## Important clues
-
-```text
-duplicate
-appears at least twice
-unsorted
-existence only
-```
-
-We only need to answer:
-
-```text
-Have I seen this value before?
-```
-
-## Candidate pattern
-
-**Hashing**
-
-Why:
-
-```text
-Need fast lookup of previously processed values
-→ Hashing is a strong candidate
-```
-
-Without hashing, comparing every pair can become `O(n²)`.
-
-## Invariant
-
-> Before processing the current element, the set contains all distinct values processed earlier.
+**Problem:** Given an unsorted integer array, return `true` if any value appears at least twice.
 
 Example:
 
 ```text
 nums = [3, 6, 8, 6]
-
-before 3 → {}
-before 6 → {3}
-before 8 → {3, 6}
-before 6 → {3, 6, 8}
+answer = true
 ```
 
-## What information must be remembered?
+A `HashSet` is sufficient because only membership matters.
+
+**Invariant:** Before processing the current value, `seen` contains all distinct values from earlier positions.
+
+**Pseudocode:**
 
 ```text
-Only whether a value was seen before
+function containsDuplicate(nums):
+    seen = empty set
+    for x in nums:
+        if x in seen:
+            return true
+        seen.add(x)
+    return false
 ```
 
-## Choose data structure
+**Java implementation:** [ContainsDuplicate.java](ContainsDuplicate.java).
 
-```text
-HashSet<Integer>
-```
+**Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
-## Algorithm
+**Strong articulation:** “I check the set before inserting each value, so a match proves an earlier occurrence.”
 
-```text
-create empty set
+## 2. Two Sum — Unsorted Array, Return Indices
 
-for each number:
-    if number already exists:
-        return true
-
-    add number
-
-return false
-```
-
-## Key Java
-
-```java
-if (seen.contains(num)) {
-    return true;
-}
-seen.add(num);
-```
-
-Remember:
-
-```text
-CHECK before ADD
-```
-
-## Time + Space
-
-```text
-Time:  O(n) average
-Space: O(n)
-```
-
----
-
-# 2. Two Sum — Unsorted Array, Return Indices
-
-## Problem statement
-
-Given an unsorted array and a target, return the indices of two different numbers whose sum equals the target.
-
-Java file: [TwoSum.java](TwoSum.java)
+**Problem:** Given an unsorted integer array and a target, return the indices of two different elements whose sum equals the target.
 
 Example:
 
 ```text
 nums = [2, 7, 11, 15]
 target = 9
-
 answer = [0, 1]
 ```
 
-## Important clues
+For each value `x`, the required partner is `target - x`. Store indices because the output requires positions, not values.
+
+**Invariant:** Before index `i`, `indexByValue` maps previously processed values to valid earlier indices.
+
+**Pseudocode:**
 
 ```text
-two numbers
-sum = target
-unsorted
-return indices
+function twoSum(nums, target):
+    indexByValue = empty map
+    for i from 0 to length(nums) - 1:
+        needed = target - nums[i]
+        if needed in indexByValue:
+            return [indexByValue[needed], i]
+        indexByValue[nums[i]] = i
+    return []    # If no pair exists; standard Two Sum guarantees a pair.
 ```
 
-Need:
+**Java implementation:** [TwoSum.java](TwoSum.java) (TODO — existing stub).
 
-```text
-partner value + its earlier index
-```
+**Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
-## Candidate pattern
+**Strong articulation:** “I look up the complement before storing the current index, ensuring two distinct elements are used.”
 
-**Hashing / Complement lookup**
+## 3. Valid Anagram
 
-For current value `x`:
-
-```text
-needed = target - x
-```
-
-Ask:
-
-```text
-Have I already seen needed?
-```
-
-## Invariant
-
-> Before processing index `i`, the map contains previously processed numbers mapped to valid earlier indices.
-
-## What information must be remembered?
-
-```text
-number + index where it was seen
-```
-
-## Choose data structure
-
-```text
-HashMap<Integer, Integer>
-number → index
-```
-
-A `HashSet` is insufficient because it cannot return the earlier index.
-
-## Algorithm
-
-```text
-create empty map
-
-for each index i:
-    complement = target - nums[i]
-
-    if complement exists in map:
-        return [stored index, i]
-
-    store nums[i] → i
-```
-
-## Key Java
-
-```java
-int complement = target - nums[i];
-
-if (map.containsKey(complement)) {
-    return new int[] {map.get(complement), i};
-}
-
-map.put(nums[i], i);
-```
-
-Remember:
-
-```text
-LOOKUP before INSERT
-```
-
-## Time + Space
-
-```text
-Time:  O(n) average
-Space: O(n)
-```
-
----
-
-# 3. Valid Anagram
-
-## Problem statement
-
-Given two strings `s` and `t`, return `true` if `t` is an anagram of `s`.
-
-Java file: [ValidAnagram.java](ValidAnagram.java)
+**Problem:** Given two strings `s` and `t`, return `true` if they contain exactly the same characters with the same frequencies.
 
 Example:
 
 ```text
-"anagram"
-"nagaram"
-→ true
+s = "anagram", t = "nagaram"
+answer = true
+
+s = "aab", t = "abb"
+answer = false
 ```
 
-```text
-"aab"
-"abb"
-→ false
-```
+Equal sets of characters are not enough; the frequencies must also match.
 
-## Important clues
+**Invariant:** While scanning `t`, `freq[c]` equals the count of `c` in `s` minus its count in the processed prefix of `t`.
+
+**Pseudocode:**
 
 ```text
-same characters
-same number of occurrences
-order does not matter
-```
-
-Important:
-
-```text
-Same UNIQUE characters is not enough.
-Frequency must match.
-```
-
-## Candidate pattern
-
-**Hashing / Frequency counting**
-
-Need:
-
-```text
-character → how many times it appears
-```
-
-## Invariant
-
-Using the one-map approach:
-
-> While processing `t`, the map stores how many copies of each character from `s` are still unmatched.
-
-More formally:
-
-```text
-map[c]
-=
-count of c in all of s
--
-count of c processed so far in t
-```
-
-Meaning:
-
-```text
-positive → copies still available
-zero     → exactly matched so far
-negative → t used too many copies
-```
-
-## What information must be remembered?
-
-```text
-frequency per character
-```
-
-## Choose data structure
-
-```text
-HashMap<Character, Integer>
-```
-
-## Algorithm
-
-```text
-if lengths differ:
-    return false
-
-count all characters of s
-
-for each character of t:
-    decrement its count
-
-    if count becomes negative:
+function isAnagram(s, t):
+    if length(s) != length(t):
         return false
-
-return true
+    freq = empty map
+    for c in s:
+        freq[c] = freq.getOrDefault(c, 0) + 1
+    for c in t:
+        freq[c] = freq.getOrDefault(c, 0) - 1
+        if freq[c] < 0:
+            return false
+    return true
 ```
 
-## Key Java
+**Java implementation:** [ValidAnagram.java](ValidAnagram.java) (TODO — existing stub).
 
-```java
-freq.put(c, freq.getOrDefault(c, 0) + 1);
-```
+**Complexity:** Expected `O(n)` time and `O(d)` extra space for equal-length strings of length `n`, where `d` is the number of distinct characters.
 
-and:
+**Strong articulation:** “I count characters in the first string and consume those counts with the second. Equal lengths and no negative count prove an anagram.”
 
-```java
-freq.put(c, freq.getOrDefault(c, 0) - 1);
+## 4. Unique Common Elements of Two Arrays
 
-if (freq.get(c) < 0) {
-    return false;
-}
-```
-
-## Time + Space
-
-```text
-Time:  O(n)
-Space: O(k)
-```
-
-`k` = number of distinct characters.
-
----
-
-# 4. Unique Common Elements of Two Arrays
-
-## Problem statement
-
-Return values that appear in both arrays, with each result value appearing only once.
-
-Java file: [UniqueCommonElements.java](UniqueCommonElements.java)
+**Problem:** Return the distinct values present in both arrays, without requiring any particular output order.
 
 Example:
 
 ```text
 nums1 = [1, 2, 2, 4]
 nums2 = [2, 2, 3, 4]
-
-result = [2, 4]
+answer = [2, 4]
 ```
 
-## Important clues
+One set supports membership lookup; a second set prevents duplicate results.
+
+**Invariant:** `set1` contains the distinct values of `nums1`, and `common` contains exactly the distinct shared values found in the processed prefix of `nums2`.
+
+**Pseudocode:**
 
 ```text
-common elements
-appear in both arrays
-result must be unique
+function intersection(nums1, nums2):
+    set1 = set of nums1
+    common = empty set
+    for x in nums2:
+        if x in set1:
+            common.add(x)
+    return array(common)
 ```
 
-Need only:
+**Java implementation:** [UniqueCommonElements.java](UniqueCommonElements.java) (TODO — existing stub).
 
-```text
-Does this value exist in the other array?
-```
+**Complexity:** Expected `O(n + m)` time and `O(n + r)` extra space, excluding the returned array; `n` and `m` are input lengths and `r` is the number of distinct shared values.
 
-## Candidate pattern
+**Strong articulation:** “I use one set for membership and another to collect each shared value only once.”
 
-**Hashing / Existence lookup**
+## 5. First / Last Occurrence Tracking
 
-## Invariant
-
-> `set1` contains all unique values from `nums1`, and `resultSet` contains all unique common values found from the already-processed part of `nums2`.
-
-## What information must be remembered?
-
-```text
-existence only
-```
-
-## Choose data structure
-
-```text
-HashSet for nums1
-HashSet for result
-```
-
-## Algorithm
-
-```text
-put nums1 into set1
-
-for each value in nums2:
-    if value exists in set1:
-        add it to resultSet
-
-return resultSet
-```
-
-## Key Java
-
-```java
-if (set1.contains(num)) {
-    resultSet.add(num);
-}
-```
-
-## Time + Space
-
-If:
-
-```text
-n = nums1.length
-m = nums2.length
-```
-
-then:
-
-```text
-Time:  O(n + m)
-Space: O(n + k)
-```
-
-`k` = number of unique common values.
-
----
-
-# 5. First / Last Occurrence Tracking
-
-## Problem statement
-
-Track where a value or character first or last appeared.
-
-Java file: [FirstLastOccurrenceTracking.java](FirstLastOccurrenceTracking.java)
+**Problem:** Track the first and last index of each character in a string. For the Java file's target-based interface, return the corresponding index for `target`, or `-1` if absent.
 
 Example:
 
 ```text
 s = "abca"
+first = {a: 0, b: 1, c: 2}
+last  = {a: 3, b: 1, c: 2}
+target = 'a'
+firstOccurrence = 0
+lastOccurrence = 3
 ```
 
-First occurrence:
+Use `putIfAbsent` to preserve the earliest index and unconditional assignment to update the latest index. For a single target, a direct scan is also sufficient; the maps illustrate the reusable hashing pattern.
+
+**Invariant:** After each processed prefix, `first` holds the earliest index and `last` holds the latest index for every character seen so far.
+
+**Pseudocode:**
 
 ```text
-a → 0
-b → 1
-c → 2
+function occurrenceMaps(s):
+    first = empty map
+    last = empty map
+    for i from 0 to length(s) - 1:
+        c = s[i]
+        first.putIfAbsent(c, i)
+        last[c] = i
+    return (first, last)
+
+function firstOccurrence(s, target):
+    first, last = occurrenceMaps(s)
+    return first.getOrDefault(target, -1)
+
+function lastOccurrence(s, target):
+    first, last = occurrenceMaps(s)
+    return last.getOrDefault(target, -1)
 ```
 
-Last occurrence:
+**Java implementation:** [FirstLastOccurrenceTracking.java](FirstLastOccurrenceTracking.java) (TODO — existing stub).
 
-```text
-a → 3
-b → 1
-c → 2
-```
+**Complexity:** Expected `O(n)` preprocessing time, `O(d)` extra space and expected `O(1)` lookup per target after preprocessing; `d` is the number of distinct characters.
 
-## Important clues
+**Strong articulation:** “I preserve the first index with `putIfAbsent` and overwrite the last index on each occurrence.”
 
-```text
-first occurrence
-last occurrence
-where did I see it?
-index
-```
+## 6. First Unique Character in a String
 
-## Candidate pattern
-
-**Hashing / Index tracking**
-
-## Invariant
-
-For first occurrence:
-
-> The map stores the earliest index seen so far for every processed value.
-
-For last occurrence:
-
-> The map stores the most recent index seen so far for every processed value.
-
-## What information must be remembered?
-
-```text
-value → index
-```
-
-## Choose data structure
-
-```text
-HashMap<Value, Integer>
-```
-
-## Algorithm
-
-First occurrence:
-
-```text
-store only if key is absent
-```
-
-Last occurrence:
-
-```text
-overwrite every time
-```
-
-## Key Java
-
-```java
-map.putIfAbsent(value, i);
-```
-
-```java
-map.put(value, i);
-```
-
-## Time + Space
-
-```text
-Time:  O(n)
-Space: O(n)
-```
-
----
-
-# 6. First Unique Character in a String
-
-## Problem statement
-
-Return the index of the first character whose total frequency is exactly `1`.
-
-Java file: [FirstUniqueCharacter.java](FirstUniqueCharacter.java)
+**Problem:** Return the index of the first character whose total frequency is exactly one, or `-1` if none exists.
 
 Example:
 
 ```text
-"leetcode" → 0
+s = "leetcode"
+answer = 0
+
+s = "aabb"
+answer = -1
 ```
 
-## Important clues
+Count frequencies first, then scan the original string to preserve order. Hash map iteration order cannot establish the first index.
+
+**Invariant:** During counting, `freq` holds exact prefix frequencies. During the second pass, all earlier indices have been ruled out as non-unique.
+
+**Pseudocode:**
 
 ```text
-first
-unique
-frequency exactly 1
-original order matters
+function firstUniqChar(s):
+    freq = empty map
+    for c in s:
+        freq[c] = freq.getOrDefault(c, 0) + 1
+    for i from 0 to length(s) - 1:
+        if freq[s[i]] == 1:
+            return i
+    return -1
 ```
 
-This combines:
+**Java implementation:** [FirstUniqueCharacter.java](FirstUniqueCharacter.java) (TODO — existing stub).
 
-```text
-frequency
-+
-order
-```
+**Complexity:** Expected `O(n)` time and `O(d)` extra space, where `d` is the number of distinct characters.
 
-## Candidate pattern
+**Strong articulation:** “I count frequencies, then scan the original string to find the earliest character with frequency one.”
 
-**Hashing / Frequency counting + second scan**
+## 7. Longest Consecutive Sequence
 
-## Invariant
-
-First pass:
-
-> After processing a prefix, the map contains correct frequencies for all characters seen in that prefix.
-
-Second pass:
-
-> Every index before the current one has already been proven non-unique.
-
-## What information must be remembered?
-
-```text
-character frequency
-```
-
-## Choose data structure
-
-```text
-HashMap<Character, Integer>
-```
-
-## Algorithm
-
-```text
-pass 1:
-    count every character
-
-pass 2:
-    scan original string from left to right
-
-    first character with count 1:
-        return its index
-```
-
-Important:
-
-```text
-Do NOT iterate the HashMap to determine "first".
-```
-
-## Key Java
-
-```java
-if (freq.get(s.charAt(i)) == 1) {
-    return i;
-}
-```
-
-## Time + Space
-
-```text
-Time:  O(n)
-Space: O(k)
-```
-
----
-
-# 7. Longest Consecutive Sequence
-
-## Problem statement
-
-Given an unsorted integer array, return the length of the longest consecutive sequence of values.
-
-Java file: [LongestConsecutiveSequence.java](LongestConsecutiveSequence.java)
+**Problem:** Given an unsorted integer array, return the length of the longest sequence of consecutive values. Input positions do not matter.
 
 Example:
 
 ```text
-[100, 4, 200, 1, 3, 2]
-
-1, 2, 3, 4
-→ length 4
+nums = [100, 4, 200, 1, 3, 2]
+sequence = [1, 2, 3, 4]
+answer = 4
 ```
 
-## Important clues
+A sequence starts at `x` only when `x - 1` is absent. Iterate over distinct set values to avoid recounting duplicate starts. Widen values before predecessor/successor arithmetic to avoid Java integer overflow.
+
+**Invariant:** During expansion, every value from the start through `current` exists in the set; `best` stores the longest completed sequence.
+
+**Pseudocode:**
 
 ```text
-consecutive values
-unsorted input
-longest sequence
-positions do not matter
-```
-
-Important:
-
-```text
-sequence length ≠ frequency
-```
-
-## Candidate pattern
-
-**Hashing / Fast existence lookup**
-
-Need repeated checks:
-
-```text
-Does x - 1 exist?
-Does x + 1 exist?
-```
-
-## Invariant
-
-When counting from `x`:
-
-> `x - 1` does not exist, so `x` is the true beginning of that consecutive sequence.
-
-While counting:
-
-> Every integer from `x` up to the current value exists in the set.
-
-## What information must be remembered?
-
-```text
-whether each value exists
-```
-
-## Choose data structure
-
-```text
-HashSet<Integer>
-```
-
-## Algorithm
-
-```text
-put all values into a set
-
-for each value x:
-    if x - 1 exists:
-        skip
-
-    otherwise:
-        start counting from x
-
-        while x+1, x+2, ... exist:
+function longestConsecutive(nums):
+    values = set of nums converted to wide integers
+    best = 0
+    for x in values:
+        if x - 1 in values:
             continue
-
-        update maximum length
+        current = x
+        length = 1
+        while current + 1 in values:
+            current = current + 1
+            length = length + 1
+        best = max(best, length)
+    return best
 ```
 
-## Key Java
+**Java implementation:** [LongestConsecutiveSequence.java](LongestConsecutiveSequence.java) (TODO — existing stub).
 
-```java
-if (!set.contains(num - 1)) {
-    int current = num;
-    int length = 1;
+**Complexity:** Expected `O(n)` time and `O(n)` extra space. Each distinct value belongs to one run, so the total expansion work is linear.
 
-    while (set.contains(current + 1)) {
-        current++;
-        length++;
-    }
-}
-```
+**Strong articulation:** “I expand only from values without a predecessor, so each consecutive run is counted once.”
 
-## Time + Space
+## 8. Group Anagrams — Grouping by Property
 
-```text
-Time:  O(n) average
-Space: O(n)
-```
-
-Sorting is valid but costs:
-
-```text
-O(n log n)
-```
-
----
-
-# 8. Group Anagrams — Grouping by Property
-
-## Problem statement
-
-Group strings that are anagrams of each other.
-
-Java file: [GroupAnagrams.java](GroupAnagrams.java)
+**Problem:** Group strings that are anagrams of each other. Group order is not required.
 
 Example:
 
 ```text
-["eat", "tea", "tan", "ate", "nat", "bat"]
+strs = ["eat", "tea", "tan", "ate", "nat", "bat"]
+answer = [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
 ```
 
-Groups:
+Sorting the characters creates a common signature: `eat`, `tea` and `ate` all become `aet`. Store the original words, not the signatures, in the groups.
+
+**Invariant:** After each processed word, every key in `groups` represents one sorted signature and its list contains exactly the processed words with that signature.
+
+**Pseudocode:**
 
 ```text
-["eat", "tea", "ate"]
-["tan", "nat"]
-["bat"]
+function groupAnagrams(strs):
+    groups = empty map
+    for word in strs:
+        key = string(sort(characters(word)))
+        if key not in groups:
+            groups[key] = empty list
+        groups[key].append(word)
+    return list(groups.values())
 ```
 
-## Important clues
+**Java implementation:** [GroupAnagrams.java](GroupAnagrams.java) (TODO — existing stub).
 
-```text
-group together
-same property
-anagrams
-```
+**Complexity:** Expected `O(n · k · log(k + 1) + n)` time and `O(n · (k + 1))` space including keys and groups, where `n` is the number of words and `k` is the maximum word length.
 
-Key question:
+**Strong articulation:** “I use sorted characters as the group key and append each original word to its matching group.”
 
-```text
-What common signature can identify the group?
-```
+## 9. Pair With Absolute Difference `k`
 
-Example:
-
-```text
-"eat" → "aet"
-"tea" → "aet"
-"ate" → "aet"
-```
-
-## Candidate pattern
-
-**Hashing / Grouping by property**
-
-General idea:
-
-```text
-item
-↓
-compute signature
-↓
-use signature as HashMap key
-↓
-append original item to that group
-```
-
-## Invariant
-
-> After processing some words, every map key represents one anagram signature, and its list contains all processed words having that signature.
-
-## What information must be remembered?
-
-```text
-signature → original words in that group
-```
-
-## Choose data structure
-
-```text
-HashMap<String, List<String>>
-```
-
-## Algorithm
-
-```text
-for each word:
-    convert word to char[]
-    sort chars
-    convert back to String → key
-
-    if key absent:
-        create new list
-
-    add ORIGINAL word to the list
-
-return all map values
-```
-
-## Key Java
-
-```java
-char[] chars = word.toCharArray();
-Arrays.sort(chars);
-String key = new String(chars);
-```
-
-```java
-map.computeIfAbsent(key, k -> new ArrayList<>()).add(word);
-```
-
-```java
-return new ArrayList<>(map.values());
-```
-
-Remember:
-
-```text
-key = group identity
-word = original item
-```
-
-## Time + Space
-
-If:
-
-```text
-n = number of words
-k = word length
-```
-
-then:
-
-```text
-Time:  O(n · k log k)
-Space: O(n · k)
-```
-
-HashMap avoids scanning all existing groups.
-
----
-
-# 9. Pair With Absolute Difference `k`
-
-## Problem statement
-
-Determine whether two different array elements have absolute difference exactly `k`.
-
-Java file: [MatchingDifferenceByK.java](MatchingDifferenceByK.java)
+**Problem:** Return `true` if two distinct array positions contain values whose absolute difference is exactly `k`. A negative `k` cannot have a match.
 
 Example:
 
 ```text
 nums = [3, 1, 7, 5]
 k = 2
-→ true
+answer = true
 ```
 
-## Important clues
+For current value `x`, either `x - k` or `x + k` can be a partner. Use wide integers for arithmetic, as the existing Java implementation does.
+
+**Invariant:** Before processing `x`, `seen` contains all distinct values from earlier positions.
+
+**Pseudocode:**
 
 ```text
-two different elements
-difference exactly k
-existence only
+function hasPairWithDifferenceK(nums, k):
+    if k < 0:
+        return false
+    seen = empty set of wide integers
+    for num in nums:
+        x = widen(num)
+        if x - k in seen or x + k in seen:
+            return true
+        seen.add(x)
+    return false
 ```
 
-Possible partners for current `x`:
+**Java implementation:** [MatchingDifferenceByK.java](MatchingDifferenceByK.java).
 
-```text
-x - k
-x + k
-```
+**Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
-## Candidate pattern
+**Strong articulation:** “I check both possible partners before inserting the current value, which also handles `k = 0` correctly.”
 
-**Hashing / Matching-complement lookup**
+## 10. First Value Whose Second Occurrence Is Encountered
 
-## Invariant
-
-> Before processing the current number, `seen` contains all distinct values processed earlier.
-
-Important:
-
-```text
-check x-k / x+k
-```
-
-is a condition, not the invariant.
-
-## What information must be remembered?
-
-```text
-only whether a possible partner was seen
-```
-
-## Choose data structure
-
-```text
-HashSet<Integer>
-```
-
-## Algorithm
-
-```text
-create empty seen set
-
-for each x:
-    if x-k exists OR x+k exists:
-        return true
-
-    add x
-
-return false
-```
-
-## Key Java
-
-```java
-if (seen.contains(x - k) || seen.contains(x + k)) {
-    return true;
-}
-
-seen.add(x);
-```
-
-## Time + Space
-
-```text
-Time:  O(n) average
-Space: O(n)
-```
-
----
-
-# 10. First Value Whose Second Occurrence Is Encountered
-
-## Problem statement
-
-Return the first value that becomes a duplicate while scanning left to right.
-
-Java file: [FirstDuplicateValue.java](FirstDuplicateValue.java)
+**Problem:** Return the first value that becomes a duplicate while scanning from left to right. Return `-1` if none exists (the revision convention for this custom problem).
 
 Example:
 
 ```text
-[7, 3, 5, 3, 9, 7]
-
+nums = [7, 3, 5, 3, 9, 7]
 answer = 3
 ```
 
-## Important clues
+The answer is determined by the earliest second occurrence, not by the earliest first occurrence.
+
+**Invariant:** Before each iteration, `seen` contains all distinct earlier values; no duplicate has yet been encountered if the scan has continued.
+
+**Pseudocode:**
 
 ```text
-first value that appears twice
-left-to-right scan
-second occurrence
-existence only
+function firstDuplicateValue(nums):
+    seen = empty set
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+    return -1
 ```
 
-We do **not** need the exact count.
+**Java implementation:** [FirstDuplicateValue.java](FirstDuplicateValue.java) (TODO — existing stub).
 
-## Candidate pattern
+**Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
-**Hashing / Seen-before detection**
+**Strong articulation:** “I scan left to right and return the first value already present in the set.”
 
-## Invariant
+## 11. First Value Whose Third Occurrence Is Encountered
 
-> Before processing the current value, the set contains all distinct values encountered earlier.
-
-## What information must be remembered?
-
-```text
-existence only
-```
-
-## Choose data structure
-
-```text
-HashSet<Integer>
-```
-
-## Algorithm
-
-```text
-scan left to right
-
-if current already in set:
-    return current
-
-otherwise:
-    add current
-```
-
-## Key Java
-
-```java
-if (seen.contains(num)) {
-    return num;
-}
-seen.add(num);
-```
-
-## Time + Space
-
-```text
-Time:  O(n)
-Space: O(n)
-```
-
----
-
-# 11. First Value Whose Third Occurrence Is Encountered
-
-## Problem statement
-
-Return the first value whose third occurrence is reached while scanning from left to right.
-
-Java file: [FirstThirdOccurrence.java](FirstThirdOccurrence.java)
+**Problem:** Return the first value whose third occurrence is reached while scanning left to right. Return `-1` if none exists (the revision convention for this custom problem).
 
 Example:
 
 ```text
-[4, 7, 4, 4, 7]
-
-4 reaches count 3 first
-→ answer = 4
+nums = [4, 7, 4, 4, 7]
+answer = 4
 ```
 
-## Important clues
+A set cannot distinguish between one, two or three occurrences; store a frequency per value.
+
+**Invariant:** After processing each value, `freq` contains the exact counts in the processed prefix.
+
+**Pseudocode:**
 
 ```text
-third occurrence
-exact count matters
-how many times?
+function firstValueWithThirdOccurrence(nums):
+    freq = empty map
+    for x in nums:
+        freq[x] = freq.getOrDefault(x, 0) + 1
+        if freq[x] == 3:
+            return x
+    return -1
 ```
 
-A `HashSet` cannot distinguish:
+**Java implementation:** [FirstThirdOccurrence.java](FirstThirdOccurrence.java) (TODO — existing stub).
 
-```text
-seen once
-seen twice
-seen three times
-```
+**Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
-## Candidate pattern
+**Strong articulation:** “I increment each value's frequency and return immediately when a count reaches three.”
 
-**Hashing / Frequency counting**
+## 12. Contains Nearby Duplicate — Distance ≤ `k`
 
-## Invariant
-
-> After processing the current prefix, the map stores the exact occurrence count of every value in that prefix.
-
-## What information must be remembered?
-
-```text
-value → occurrence count
-```
-
-## Choose data structure
-
-```text
-HashMap<Integer, Integer>
-```
-
-## Algorithm
-
-```text
-for each number:
-    increment its count
-
-    if new count == 3:
-        return number
-```
-
-## Key Java
-
-```java
-int count = freq.getOrDefault(num, 0) + 1;
-freq.put(num, count);
-
-if (count == 3) {
-    return num;
-}
-```
-
-## Time + Space
-
-```text
-Time:  O(n)
-Space: O(n)
-```
-
----
-
-# 12. Contains Nearby Duplicate — Distance ≤ `k`
-
-## Problem statement
-
-Return `true` if the same value appears twice within index distance `k`.
-
-Java file: [ContainsNearbyDuplicate.java](ContainsNearbyDuplicate.java)
+**Problem:** Return `true` if two distinct indices contain the same value and their index distance is at most `k`.
 
 Example:
 
 ```text
 nums = [1, 2, 3, 1]
-k = 3
-→ true
+k = 3 -> true
+k = 2 -> false
 ```
 
-But:
+Combine hashing with a sliding window: only the previous `k` positions can match the current index.
+
+**Invariant:** Before index `i`, `window` contains the values from indices `max(0, i-k)` through `i-1`. These values are distinct whenever the scan has not already returned `true`.
+
+**Pseudocode:**
 
 ```text
-nums = [1, 2, 3, 1]
-k = 2
-→ false
+function containsNearbyDuplicate(nums, k):
+    if k <= 0:
+        return false
+    window = empty set
+    for i from 0 to length(nums) - 1:
+        if nums[i] in window:
+            return true
+        window.add(nums[i])
+        if size(window) > k:
+            window.remove(nums[i - k])
+    return false
 ```
 
-## Important clues
+**Java implementation:** [ContainsNearbyDuplicate.java](ContainsNearbyDuplicate.java) (TODO — existing stub).
 
-```text
-duplicate
-within distance k
-only recent elements matter
-```
+**Complexity:** Expected `O(n)` time and `O(min(n, k + 1))` extra space for positive `k`, including the temporary insertion before eviction; `O(1)` extra space for `k <= 0`.
 
-Critical observation:
-
-```text
-We do NOT need the full history.
-```
-
-Anything farther than `k` positions behind cannot form a valid pair with the current index.
-
-## Candidate pattern
-
-**Hashing + Fixed-Size Sliding Window**
-
-Why:
-
-```text
-Hashing:
-fast existence lookup
-
-Sliding Window:
-keep only the last k relevant positions
-```
-
-## Invariant
-
-> Before processing index `i`, the set contains values from indices `max(0, i-k)` through `i-1`.
-
-Example with `k = 2`:
-
-```text
-before i=3:
-only indices 1 and 2 are relevant
-```
-
-## What information must be remembered?
-
-```text
-values from only the previous k positions
-```
-
-## Choose data structure
-
-```text
-HashSet<Integer>
-```
-
-## Algorithm
-
-```text
-create empty window set
-
-for each index i:
-    if nums[i] already exists in window:
-        return true
-
-    add nums[i]
-
-    if window grew beyond k:
-        remove the value that became too old
-
-return false
-```
-
-## Key Java
-
-```java
-if (window.contains(nums[i])) {
-    return true;
-}
-
-window.add(nums[i]);
-
-if (window.size() > k) {
-    window.remove(nums[i - k]);
-}
-```
-
-## Time + Space
-
-```text
-Time:  O(n) average
-Space: O(k)
-```
-
----
-
-# Final Recognition Map
-
-```text
-                         HASHING
-                            |
-        +-------------------+-------------------+
-        |                   |                   |
-     EXISTENCE           EXTRA INFO          GROUPING
-        |                   |                   |
-     HashSet              HashMap             HashMap
-        |                   |                   |
- seen before?            count?            signature?
- duplicate?              index?                |
- common?                 occurrence?           ↓
- neighbor exists?                          List/items
-        |
-        +--------------------+
-        |
-  only recent values matter?
-        |
-        ↓
- HashSet + Sliding Window
-```
-
-# Fast Decision Rules
-
-```text
-Need only "Does it exist?"
-→ HashSet
-```
-
-```text
-Need "How many times?"
-→ HashMap<value, count>
-```
-
-```text
-Need "Where did I see it?"
-→ HashMap<value, index>
-```
-
-```text
-Need "Which group does it belong to?"
-→ HashMap<signature, List<items>>
-```
-
-```text
-Need "Only values from recent k positions?"
-→ HashSet + Sliding Window
-```
-
-# Complexity Memory Rules
-
-```text
-Loop through n items
-→ usually O(n) time
-```
-
-```text
-Store up to n values
-→ O(n) space
-```
-
-```text
-n words
-each word costs O(k log k)
-→ O(n · k log k)
-```
-
-```text
-Two input arrays:
-length n and m
-→ often O(n + m)
-```
-
-# Mistakes to Revisit
-
-```text
-[ ] Invariant vs edge case
-[ ] Invariant vs condition
-[ ] HashSet vs HashMap
-[ ] Frequency vs sequence length
-[ ] Time reasoning vs space reasoning
-[ ] Multiple complexity dimensions: n, m, k
-[ ] Do not overwrite an existing group accidentally
-[ ] Preserve original order when problem asks for "first"
-```
+**Strong articulation:** “I check the previous k positions for a duplicate and evict the oldest value after insertion.”
