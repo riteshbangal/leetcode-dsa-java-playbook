@@ -48,3 +48,52 @@ function merge(intervals):
 **Complexity:** `O(n log n)` time and `O(n)` space (worst case). Sorting dominates the linear scan, and Java comparator-based sorting and result storage can each require linear space.
 
 **Strong articulation:** “I sort by start time and maintain an active merged interval. When the next interval overlaps, I extend the end to the maximum. Otherwise, I finalize the active interval because no later start can overlap it. I append the final active interval after the loop.”
+
+## 2. Meeting Rooms
+
+**Problem:** Given an array of meeting intervals `[start, end]`, where each meeting has positive duration, return `true` if a person can attend all meetings without a conflict, or `false` otherwise. A meeting ending at time `t` does not conflict with a meeting starting at `t`. See [LeetCode 252](https://leetcode.com/problems/meeting-rooms/).
+
+Example:
+
+```text
+intervals = [[0,30], [5,10], [15,20]]
+answer = false
+
+intervals = [[7,10], [2,4]]
+answer = true
+
+intervals = [[1,3], [3,5]]
+answer = true
+
+intervals = []
+answer = true
+```
+
+Sort by start time and compare the current meeting's end with the next meeting's start. If the end is greater than the next start, return false immediately. Otherwise advance the current meeting. Because all later starts are at least the next start, a meeting that does not conflict with its successor cannot conflict with a later meeting. No merging is required.
+
+**Invariant:** Before each iteration, all previously processed meetings are mutually non-overlapping, and `current` represents the last processed meeting.
+
+**Pseudocode:**
+
+```text
+function canAttendMeetings(intervals):
+    if length(intervals) < 2:
+        return true
+
+    sort intervals by start ascending
+    current = intervals[0]
+
+    for i from 1 to length(intervals) - 1:
+        next = intervals[i]
+        if current.end > next.start:
+            return false
+        current = next
+
+    return true
+```
+
+**Java implementation:** [MeetingRooms.java](MeetingRooms.java).
+
+**Complexity:** `O(n log n)` time and `O(n)` auxiliary space (worst case). Sorting dominates the linear scan and Java comparator-based sorting can require linear workspace.
+
+**Strong articulation:** “I sort meetings by start time and compare consecutive boundaries. If the current meeting ends after the next starts, there is a conflict. Otherwise, ordering guarantees that the current meeting cannot conflict with any later meeting. If the scan completes, all meetings can be attended.”

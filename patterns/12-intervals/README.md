@@ -4,7 +4,7 @@ Intervals is a strategy for reasoning about relationships between ranges rather 
 
 For problem definitions, examples, invariants and complete pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-**Chapter status:** In progress. Merge Intervals (LeetCode 56) was independently implemented after guided conceptual learning. Independent revision and the remaining variations are pending.
+**Chapter status:** In progress. Merge Intervals (56) and Meeting Rooms (252) were independently implemented after guided conceptual learning. Independent revision and the remaining variations are pending.
 
 ## 1. Core Mental Model
 
@@ -95,15 +95,15 @@ Touching closed intervals share a point; back-to-back meetings usually do not co
 | Keep as many compatible intervals as possible | End ordering + greedy selection | Which choice preserves future opportunities? |
 | Find common ranges in two sorted, disjoint lists | Two pointers | Which range can be safely retired? |
 
-Only the merging variation has been implemented so far. The other rows are recognition cues for the upcoming exercises, not completed algorithms.
+Merging and conflict detection have been implemented. The remaining rows are recognition cues for upcoming exercises, not completed algorithms.
 
 ## 3. Variation Map
 
 | Variation | Recognition clue | Approach | Problem | Learning status |
 | --- | --- | --- | --- | --- |
 | Merge ranges | Return the union as disjoint intervals | Sort by start + active range | [Merge Intervals (56)](problem-walkthrough.md#1-merge-intervals) | Independently implemented after guided reasoning |
-| Conflict detection | Can all meetings be attended? | Start ordering + overlap detection | Meeting Rooms (252) | Next |
-| Insert range | Input is already sorted and disjoint | Linear traversal | Insert Interval (57) | Pending |
+| Conflict detection | Can all meetings be attended? | Start ordering + overlap detection | [Meeting Rooms (252)](problem-walkthrough.md#2-meeting-rooms) | Independently implemented after guided reasoning |
+| Insert range | Input is already sorted and disjoint | Linear traversal | Insert Interval (57) | Next |
 | Remove overlaps | Minimize removals / maximize compatible intervals | Greedy + end ordering | Non-overlapping Intervals (435) | Pending |
 | Intersect lists | Two sorted, internally disjoint lists | Two pointers | Interval List Intersections (986) | Pending |
 | Cover intervals | Minimize points needed to hit ranges | Greedy interval boundaries | Minimum Number of Arrows (452) | Optional |
@@ -119,6 +119,13 @@ For Merge Intervals:
 | `result` | Contains finalized, mutually disjoint intervals that cannot overlap any unprocessed interval. |
 | `currentInterval` | Represents the active merged range of the remaining processed intervals; it may still expand. |
 | Both together | Cover exactly the union of all processed input intervals. |
+
+For Meeting Rooms:
+
+| State | Invariant |
+| --- | --- |
+| Processed prefix | All previously processed meetings are mutually non-overlapping, provided the scan has not returned false. |
+| `currentInterval` | Represents the last processed meeting, not a merged range. |
 
 ### Why sorting by start is useful
 
@@ -139,6 +146,8 @@ If the current end is less than the next start, it is less than every later star
 | Finalize a disjoint active range | All future starts are at least the next start. |
 | Append the last active range | No subsequent iteration remains to finalize it. |
 
+For Meeting Rooms, if consecutive meetings A and B do not conflict, `aEnd <= bStart`. Since every later start is at least `bStart`, A cannot conflict with a later meeting. Checking consecutive meetings is sufficient; return false at the first conflict. Unlike Merge Intervals, no merging or output list is needed.
+
 Sorting by start is not a universal rule. End-order greedy selection and two-list traversal will receive their own invariants when studied.
 
 ## 5. Java Tools and Reusable Idioms
@@ -148,6 +157,7 @@ Sorting by start is not a universal rule. End-order greedy selection and two-lis
 | Represent one interval | `int[] interval = {start, end}` |
 | Represent many intervals | `int[][] intervals` |
 | Sort by start | `Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]))` |
+| Alternative safe sort by start | `Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]))` |
 | Sort by end | `Arrays.sort(intervals, Comparator.comparingInt(a -> a[1]))` |
 | Overlap after start sorting (closed) | `current[1] >= next[0]` |
 | Overlap after start sorting (non-empty half-open) | `current[1] > next[0]` |
@@ -178,6 +188,22 @@ return result
 
 This skeleton assumes non-empty closed intervals. Add an empty-input guard if the problem allows empty input. See [MergeIntervals.java](MergeIntervals.java) for the implemented Java solution.
 
+### Sort + conflict detection skeleton
+
+```text
+if fewer than two meetings:
+    return true
+sort meetings by start
+current = first meeting
+for each remaining meeting:
+    if current.end > next.start:
+        return false
+    current = next
+return true
+```
+
+This assumes positive-duration meetings where touching boundaries are allowed. See [MeetingRooms.java](MeetingRooms.java).
+
 ## 6. Complexity
 
 | Scenario | Time | Auxiliary working space |
@@ -186,6 +212,7 @@ This skeleton assumes non-empty closed intervals. Add an empty-input guard if th
 | Java comparator-based object-array sort | `O(n log n)` worst case | `O(n)` worst case |
 | Merge already sorted intervals | `O(n)` | `O(1)` working state + result storage |
 | Sort + merge (Merge Intervals) | `O(n log n)` | `O(n)` worst-case sorting workspace + result storage |
+| Sort + conflict detection (Meeting Rooms) | `O(n log n)` | `O(n)` worst-case sorting workspace; scan uses `O(1)` |
 
 Here `n` is the number of input intervals and `r` is the number of returned intervals. The result list and final returned array each use `O(r)` references, with `r <= n`. The merging scan uses constant working state apart from result storage. Overall worst-case space is `O(n)`.
 
@@ -208,6 +235,8 @@ Here `n` is the number of input intervals and `r` is the number of returned inte
 | Replacing the active end with the next end | Take the maximum to handle containment. |
 | Comparing with the original previous interval | Compare against the active merged range. |
 | Discarding a disjoint finalized range | Append it to the result and start a new active range. |
+| Merging meetings when only conflict detection is required | Return false on the first conflict; otherwise advance to the next meeting. |
+| Treating back-to-back meetings as conflicting | Use strict `>` for the end-to-start comparison. |
 | Forgetting the active interval after the loop | Append it once after traversal. |
 | Accessing index 0 when empty input is allowed | Handle the empty-input case before initialization. |
 | Accidentally mutating input | Copy the outer array and rows when preservation is required. |
@@ -224,5 +253,8 @@ Here `n` is the number of input intervals and `r` is the number of returned inte
 - [ ] Can I derive Merge Intervals pseudocode and implement it independently?
 - [ ] Can I explain why the maximum end and final append are necessary?
 - [ ] Have I handled boundary equality, containment, single intervals and input mutation?
+- [ ] Can I explain why consecutive comparisons suffice for Meeting Rooms?
+- [ ] Can I distinguish the Meeting Rooms invariant from the merging invariant?
+- [ ] Can I implement Meeting Rooms without merging or allocating an output list?
 - [ ] Can I account for sorting, traversal and output space separately?
 - [ ] After the remaining exercises, can I justify end-time sorting, greedy selection and two-pointer intersection?
