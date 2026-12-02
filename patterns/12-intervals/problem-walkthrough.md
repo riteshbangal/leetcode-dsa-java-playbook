@@ -1,54 +1,58 @@
 # Intervals — Problem Walkthrough
 
-Use this file for revision after attempting the problems independently.
+For each problem, establish the boundary semantics, determine whether ordering is needed, and define the maintained state before deriving the algorithm. Explain why each decision is safe rather than memorizing comparison operators.
 
-## Implemented files
+Only completed problems are documented in detail. Independent revision remains pending.
 
-- [MergeIntervals.java](MergeIntervals.java)
+## 1. Merge Intervals
 
----
+**Problem:** Given a non-empty array of valid closed intervals, merge all overlapping intervals and return non-overlapping intervals covering exactly the same ranges as the input. Touching intervals such as `[1,3]` and `[3,5]` must merge. Input mutation is allowed in this implementation.
 
-## 1. Merge Intervals — LeetCode 56
+[LeetCode 56](https://leetcode.com/problems/merge-intervals/) · Medium · Independently implemented after guided conceptual learning.
 
-[Problem statement](https://leetcode.com/problems/merge-intervals/)
-
-**Learning status:** Independently implemented after guided conceptual learning. Independent revision remains pending.
-
-### Objective
-
-Merge all overlapping closed intervals and return non-overlapping intervals covering exactly the same ranges as the input. Touching intervals such as [1,3] and [3,5] must merge.
-
-### Recognition
-
-The input may be unsorted. Sorting by start time makes future starts monotonic, allowing finalized ranges to be emitted without revisiting them.
-
-### Brute-force approach
-
-Repeatedly find an overlapping pair and replace it with its merged range until no overlapping pair remains. Restarting pairwise scans after each merge can take O(n^3) time in the worst case. Sorting enables a single linear merging traversal instead.
-
-### Core invariant
-
-> Before each iteration, the result holds finalized disjoint ranges that cannot overlap any unprocessed interval, and the active interval covers the remaining processed range. Together they cover exactly the processed input.
-
-### Pseudocode
+Example:
 
 ```text
-sort intervals by start ascending
-result = empty list
-current = intervals[0]
+intervals = [[1,3], [2,6], [8,10], [15,18]]
+answer = [[1,6], [8,10], [15,18]]
 
-for next in intervals starting at index 1:
-    if current.end >= next.start:
-        current.end = max(current.end, next.end)
-    else:
-        append current to result
-        current = next
-
-append current to result
-return result as array
+intervals = [[1,4], [4,5]]
+answer = [[1,5]]
 ```
 
-### Walkthrough
+Sort by start, then maintain an active merged range. A later interval can overlap the active range only if its start is at most the active end. Otherwise the active range is finalized because all subsequent starts are at least as large. On overlap, take the maximum end so containment never shrinks the range.
+
+| Alternative | Time | Key idea |
+| --- | --- | --- |
+| Repeated pairwise merging | `O(n³)` worst case for restarting pairwise scans after each merge | Keep merging overlapping pairs until none remain |
+| Sort + active interval | `O(n log n)` | Sort once; merge with a linear scan |
+
+**Invariant:** Before each iteration, `result` contains finalized mutually disjoint ranges that cannot overlap any unprocessed interval. `current` is the active merged range of the remaining processed intervals. Together they cover exactly the union of all processed input intervals.
+
+**Pseudocode:**
+
+```text
+function merge(intervals):
+    sort intervals by start ascending
+    result = empty list
+    current = intervals[0]
+
+    for i from 1 to length(intervals) - 1:
+        next = intervals[i]
+
+        if current.end >= next.start:
+            current.end = max(current.end, next.end)
+        else:
+            result.add(current)
+            current = next
+
+    result.add(current)
+    return array(result)
+```
+
+**Java implementation:** [MergeIntervals.java](MergeIntervals.java).
+
+### Dry run
 
 Input: `[[1,5],[2,3],[4,8],[10,12],[11,15]]` (already sorted for illustration).
 
@@ -61,15 +65,11 @@ Input: `[[1,5],[2,3],[4,8],[10,12],[11,15]]` (already sorted for illustration).
 | [11,15] | Overlap; expand | [10,15] | [[1,8]] |
 | End of loop | Append last active interval | — | [[1,8],[10,15]] |
 
-### Why the algorithm works
-
-After sorting, if the active end is less than the next start, it is also less than every later start. The active range is therefore complete. If the next interval overlaps, extending the end to the maximum preserves the exact union, including containment cases.
-
-### Edge cases
+### Edge cases and lessons
 
 | Scenario | Input | Expected output |
 | --- | --- | --- |
-| Single | [[1,3]] | [[1,3]] |
+| Single interval | [[1,3]] | [[1,3]] |
 | Touching | [[1,3],[3,5]] | [[1,5]] |
 | Contained | [[1,9],[2,5]] | [[1,9]] |
 | Identical | [[1,5],[1,5]] | [[1,5]] |
@@ -78,34 +78,23 @@ After sorting, if the active end is less than the next start, it is also less th
 | Chained overlap | [[1,3],[2,5],[4,7]] | [[1,7]] |
 | Single-point | [[1,1],[1,2]] | [[1,2]] |
 
-LeetCode 56 guarantees non-empty input. For a general-purpose API allowing empty input, add a guard before accessing index 0.
-
-### Mistakes and lessons
-
-- A single end-to-start comparison can produce false positives for unsorted intervals.
+- For arbitrary unsorted intervals, one end-to-start comparison is insufficient.
 - Touching closed intervals overlap; touching non-empty half-open intervals do not.
-- A contained interval must not shrink the active interval.
-- A finalized interval belongs in the output, not in discarded state.
-- Compare with the active merged interval rather than the original previous input.
-- The active range must be appended once after the loop.
-- Sorting and updating referenced rows mutate the original input; copy first if required by the contract.
+- Compare against the active merged range, not the original previous input.
+- Do not discard finalized ranges, and append the last active range after the loop.
+- LeetCode 56 guarantees non-empty input; a general-purpose API accepting empty input needs a guard before reading index 0.
+- The implementation sorts the original array and updates referenced rows. Copy both levels if input preservation is required.
 
-### Complexity
+**Complexity:** `O(n log n)` time for sorting plus `O(n)` traversal and up to `O(n)` result conversion. The scan uses `O(1)` working state apart from result storage. Java comparator-based object-array sorting requires `O(n)` auxiliary space in the worst case; the result list and output array use `O(r)` references each for `r <= n` merged intervals. Overall worst-case space is `O(n)`.
 
-- Sorting: O(n log n) time and O(n) worst-case auxiliary space for Java comparator-based object-array sorting.
-- Traversal: O(n) time, O(1) working state excluding result storage.
-- Output/list storage: O(n) worst case; array conversion is O(n) worst case.
-- Overall: O(n log n) time and O(n) space.
+**Strong articulation:** “I sort by start time and maintain an active merged range. If the next start is at most the active end, I extend the end to the maximum. Otherwise I finalize the active range because no later interval can overlap it. I append the final active range after traversal.”
 
-### Interview articulation
+**Revision prompts:**
 
-> I sort by start time, maintain an active merged interval, and compare its end with the next interval's start. If they overlap, I extend the end to the maximum. Otherwise, I finalize the active interval because no later start can overlap it. I append the last active interval after traversal.
+- Why is one comparison enough after start sorting?
+- Why must the merged end be the maximum?
+- What is the distinction between the finalized result and active range?
+- Why is a final append necessary?
+- How would input preservation change the implementation?
+- What comparison changes if touching intervals do not overlap?
 
-### Revision prompts
-
-1. Why is one comparison enough only after sorting by start?
-2. Why must the merged end be the maximum?
-3. What is the difference between finalized results and the active range?
-4. Why must the final active range be appended outside the loop?
-5. How would you preserve the original input if required?
-6. What changes if touching intervals do not overlap?

@@ -1,44 +1,37 @@
-# Pattern 12 — Intervals
+# Intervals
 
-Workflow:
+Intervals is a strategy for reasoning about relationships between ranges rather than individual elements. Each interval has a start and end boundary. The problem determines whether touching boundaries overlap, whether ordering is useful, and what must be preserved or optimized.
+
+For problem definitions, examples, invariants and complete pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
+
+**Chapter status:** In progress. Merge Intervals (LeetCode 56) was independently implemented after guided conceptual learning. Independent revision and the remaining variations are pending.
+
+## 1. Core Mental Model
 
 ```text
-boundary semantics -> sorting decision -> invariant -> interval processing
+Problem statement → Important clues → Boundary semantics
+        ↓
+Choose sorting order (if needed) → Define state → Invariant
+        ↓
+Prove safe decisions → Algorithm → Java implementation
+        ↓
+Time and space complexity
 ```
 
-Interval problems require reasoning about relationships between ranges rather than individual elements.
-
-For problem-by-problem reasoning, pseudocode and traces, see [problem-walkthrough.md](problem-walkthrough.md).
-
-## Chapter status
-
-**In progress.** Merge Intervals has been independently implemented after guided conceptual learning. Other interval techniques remain to be studied.
-
-| Problem | Main idea | Learning status |
+| Concept | Meaning | Example |
 | --- | --- | --- |
-| Merge Intervals (56) | Sort by start; maintain active merged range | Independently implemented after guided reasoning |
+| Pattern | Reusable strategy | Intervals |
+| Interval | Range represented by two boundaries | `[start, end]` |
+| Boundary semantics | Whether an endpoint belongs to the range | Closed `[1,3]` versus half-open `[1,3)` |
+| Ordering | Which boundary gives useful monotonic information | Sort by start for merging |
+| Invariant | What remains true throughout the algorithm | Finalized ranges cannot overlap unprocessed intervals |
+| Algorithm | Complete problem-specific steps | Sort, maintain active range, merge or finalize |
 
-## Recognition clues
+### Interval relationships
 
-- Input contains pairs of start/end boundaries.
-- The objective involves overlapping, merging, inserting, intersecting or scheduling ranges.
-- Boundary equality may or may not represent a conflict; read the specification first.
+Assume valid closed intervals with start <= end.
 
-## Core interval relationships
-
-For valid closed intervals A and B, including single-point intervals:
-
-```java
-boolean overlap = bEnd >= aStart && aEnd >= bStart;
-```
-
-For non-empty half-open intervals, where the end is excluded:
-
-```java
-boolean overlap = bEnd > aStart && aEnd > bStart;
-```
-
-| Relationship | A | B | Closed interval overlap? |
+| Relationship | A | B | Overlap? |
 | --- | --- | --- | --- |
 | Partial overlap | [1,5] | [3,7] | Yes |
 | Disjoint | [1,3] | [5,7] | No |
@@ -47,60 +40,189 @@ boolean overlap = bEnd > aStart && aEnd > bStart;
 | Identical | [2,6] | [2,6] | Yes |
 | Reverse-order disjoint | [5,9] | [1,3] | No |
 
-A meeting ending at time 3 may allow another meeting to start at time 3. Do not apply the closed-interval comparison blindly to scheduling problems.
+```text
+Overlapping:
+A: 1 ├────────┤ 5
+B:     3 ├────────┤ 7
 
-## Sorting by start time
+Contained:
+A: 1 ├────────────────┤ 9
+B:     3 ├──────┤ 6
 
-```java
-Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));
+Disjoint:
+A: 1 ├────┤ 3
+B:             5 ├────┤ 7
 ```
 
-Avoid subtraction-based comparators, which can overflow.
-
-Once A starts at or before B, the relationship `aStart <= bStart <= bEnd` is guaranteed. For closed intervals, the overlap test reduces to:
+For two arbitrary closed intervals:
 
 ```java
-aEnd >= bStart
+boolean overlap = bEnd >= aStart && aEnd >= bStart;
 ```
 
-If the current interval ends before the next interval starts, all subsequent starts are at least as large. Therefore the current range can be finalized safely.
+For two non-empty half-open intervals (end excluded):
 
-Sorting by start is useful for merging; it is not a universal rule for interval problems. Sorting by end time and other strategies will be studied separately.
+```java
+boolean overlap = bEnd > aStart && aEnd > bStart;
+```
 
-## Merging invariant
+Touching closed intervals share a point; back-to-back meetings usually do not conflict. Always derive the comparison from the problem specification.
 
-At the beginning of each iteration:
+## 2. Pattern Recognition Map
 
-- The result contains finalized, mutually non-overlapping intervals that cannot overlap any unprocessed interval.
-- The active interval represents the merged range of the remaining processed intervals and may still expand.
-- Together they cover exactly the ranges of all processed input intervals.
+```text
+                          INTERVALS
+                              |
+       +----------------------+----------------------+
+       |                      |                      |
+  MERGE / CONFLICT       SELECT / REMOVE          INTERSECT
+       |                      |                      |
+  Start ordering         End ordering          Two sorted lists
+  Active range           Greedy selection      Two pointers
+       |
+  Already sorted?
+       |
+  Reuse ordering (e.g. Insert Interval)
+```
 
-For overlapping intervals, use the minimum start and maximum end. After sorting by start, the active start stays unchanged.
+### Fast Decision Rules
 
-## Implementations
+| Recognition clue | Candidate approach | Key question |
+| --- | --- | --- |
+| Combine overlapping ranges | Sort by start + active interval | Can the current range still expand? |
+| Detect whether any meetings conflict | Start ordering + boundary comparison | Does endpoint equality count as a conflict? |
+| Insert a range into sorted, disjoint ranges | Linear traversal | Can the given ordering be reused? |
+| Keep as many compatible intervals as possible | End ordering + greedy selection | Which choice preserves future opportunities? |
+| Find common ranges in two sorted, disjoint lists | Two pointers | Which range can be safely retired? |
 
-| Problem | Implementation | Time | Auxiliary space | Output space |
+Only the merging variation has been implemented so far. The other rows are recognition cues for the upcoming exercises, not completed algorithms.
+
+## 3. Variation Map
+
+| Variation | Recognition clue | Approach | Problem | Learning status |
 | --- | --- | --- | --- | --- |
-| Merge Intervals | [MergeIntervals.java](MergeIntervals.java) | O(n log n) | O(n) worst case (Java object-array sort) | O(n) worst case |
+| Merge ranges | Return the union as disjoint intervals | Sort by start + active range | [Merge Intervals (56)](problem-walkthrough.md#1-merge-intervals) | Independently implemented after guided reasoning |
+| Conflict detection | Can all meetings be attended? | Start ordering + overlap detection | Meeting Rooms (252) | Next |
+| Insert range | Input is already sorted and disjoint | Linear traversal | Insert Interval (57) | Pending |
+| Remove overlaps | Minimize removals / maximize compatible intervals | Greedy + end ordering | Non-overlapping Intervals (435) | Pending |
+| Intersect lists | Two sorted, internally disjoint lists | Two pointers | Interval List Intersections (986) | Pending |
+| Cover intervals | Minimize points needed to hit ranges | Greedy interval boundaries | Minimum Number of Arrows (452) | Optional |
 
-The merging traversal uses O(1) working state excluding sorting and result storage. The implementation mutates the input array and its interval rows.
+## 4. Common Invariant
 
-## Common mistakes
+> Before each iteration, the processed ranges are correctly accounted for, and the maintained state contains everything needed to make the next safe decision.
 
-1. Using a single overlap comparison before establishing ordering.
-2. Confusing closed and half-open boundary semantics.
-3. Replacing the active end with the next end instead of taking the maximum.
-4. Comparing the next interval against the original previous interval rather than the active merged range.
-5. Discarding a finalized non-overlapping range instead of adding it to the output.
-6. Forgetting to add the active range after the loop.
-7. Assuming all interval problems require sorting by start.
-8. Ignoring sorting space when analyzing Java's comparator-based array sort.
+For Merge Intervals:
 
-## Revision checklist
+| State | Invariant |
+| --- | --- |
+| `result` | Contains finalized, mutually disjoint intervals that cannot overlap any unprocessed interval. |
+| `currentInterval` | Represents the active merged range of the remaining processed intervals; it may still expand. |
+| Both together | Cover exactly the union of all processed input intervals. |
 
-- Can I derive the overlap condition for unsorted intervals?
-- Can I explain why sorting eliminates one comparison?
-- Can I distinguish touching, contained, identical and disjoint intervals?
-- Can I explain why a finalized range cannot overlap later intervals?
-- Can I implement Merge Intervals independently and state its invariant?
-- Can I explain boundary equality, input mutation and Java sorting complexity?
+### Why sorting by start is useful
+
+After sorting, for two valid intervals in order:
+
+```text
+aStart <= bStart <= bEnd
+```
+
+The condition `bEnd >= aStart` is guaranteed, so closed-interval overlap reduces to `aEnd >= bStart`. The start of the active range also remains unchanged when merging subsequent overlapping ranges.
+
+If the current end is less than the next start, it is less than every later start. The current range can therefore be finalized safely.
+
+| Decision | Why it is safe |
+| --- | --- |
+| Merge an overlapping next range | Extending the end to the maximum preserves the exact union. |
+| Keep the active end for containment | A contained interval must not shrink the active range. |
+| Finalize a disjoint active range | All future starts are at least the next start. |
+| Append the last active range | No subsequent iteration remains to finalize it. |
+
+Sorting by start is not a universal rule. End-order greedy selection and two-list traversal will receive their own invariants when studied.
+
+## 5. Java Tools and Reusable Idioms
+
+| Purpose | Java idiom |
+| --- | --- |
+| Represent one interval | `int[] interval = {start, end}` |
+| Represent many intervals | `int[][] intervals` |
+| Sort by start | `Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]))` |
+| Sort by end | `Arrays.sort(intervals, Comparator.comparingInt(a -> a[1]))` |
+| Overlap after start sorting (closed) | `current[1] >= next[0]` |
+| Overlap after start sorting (non-empty half-open) | `current[1] > next[0]` |
+| Merge overlapping ranges (arbitrary order) | `Math.min(a[0], b[0])`, `Math.max(a[1], b[1])` |
+| Extend active range after sorting | `current[1] = Math.max(current[1], next[1])` |
+| Collect finalized intervals | `List<int[]> result = new ArrayList<>()` |
+| Return an array | `result.toArray(new int[result.size()][])` |
+
+Avoid subtraction-based comparators such as `a[0] - b[0]`, which can overflow. Sorting and modifying interval rows can mutate the input; copy first if the contract requires preservation.
+
+### Sort + active range skeleton
+
+```text
+sort intervals by start
+result = empty list
+current = first interval
+
+for each remaining interval:
+    if current overlaps next:
+        extend current end to max(current.end, next.end)
+    else:
+        append current to result
+        current = next
+
+append current to result
+return result
+```
+
+This skeleton assumes non-empty closed intervals. Add an empty-input guard if the problem allows empty input. See [MergeIntervals.java](MergeIntervals.java) for the implemented Java solution.
+
+## 6. Complexity
+
+| Scenario | Time | Auxiliary working space |
+| --- | --- | --- |
+| Compare two intervals | `O(1)` | `O(1)` |
+| Java comparator-based object-array sort | `O(n log n)` worst case | `O(n)` worst case |
+| Merge already sorted intervals | `O(n)` | `O(1)` working state + result storage |
+| Sort + merge (Merge Intervals) | `O(n log n)` | `O(n)` worst-case sorting workspace + result storage |
+
+Here `n` is the number of input intervals and `r` is the number of returned intervals. The result list and final returned array each use `O(r)` references, with `r <= n`. The merging scan uses constant working state apart from result storage. Overall worst-case space is `O(n)`.
+
+### Complexity Memory Rules
+
+- Sorting followed by a linear scan → `O(n log n)` time.
+- Reuse existing ordering when the input contract guarantees it.
+- A fixed number of interval comparisons or boundary updates is constant work.
+- Separate traversal state, sorting workspace and result storage.
+- Java `int[][]` is an object array of `int[]` references, so comparator-based sorting can require linear auxiliary space.
+
+## 7. Common Mistakes
+
+| Mistake | Correct approach |
+| --- | --- |
+| Using a single overlap comparison for unsorted intervals | Compare both end-to-start relationships unless ordering is guaranteed. |
+| Treating touching intervals identically in all problems | Derive the strict or inclusive comparison from boundary semantics. |
+| Assuming every interval problem sorts by start | Choose the order according to the objective and invariant. |
+| Subtracting boundaries in the comparator | Use `Comparator.comparingInt` to avoid overflow. |
+| Replacing the active end with the next end | Take the maximum to handle containment. |
+| Comparing with the original previous interval | Compare against the active merged range. |
+| Discarding a disjoint finalized range | Append it to the result and start a new active range. |
+| Forgetting the active interval after the loop | Append it once after traversal. |
+| Accessing index 0 when empty input is allowed | Handle the empty-input case before initialization. |
+| Accidentally mutating input | Copy the outer array and rows when preservation is required. |
+| Ignoring sorting or result storage in complexity | Analyze all stages and distinguish working space from output. |
+
+## 8. Revision Checklist
+
+- [ ] Can I recognize interval problems and describe the role of each boundary?
+- [ ] Can I derive the overlap condition for unsorted closed intervals and non-empty half-open intervals?
+- [ ] Can I distinguish touching, contained, identical and disjoint intervals?
+- [ ] Can I explain why sorting by start eliminates one comparison?
+- [ ] Can I justify why a finalized range cannot overlap any later interval?
+- [ ] Can I distinguish the active range from finalized results and state the invariant?
+- [ ] Can I derive Merge Intervals pseudocode and implement it independently?
+- [ ] Can I explain why the maximum end and final append are necessary?
+- [ ] Have I handled boundary equality, containment, single intervals and input mutation?
+- [ ] Can I account for sorting, traversal and output space separately?
+- [ ] After the remaining exercises, can I justify end-time sorting, greedy selection and two-pointer intersection?
