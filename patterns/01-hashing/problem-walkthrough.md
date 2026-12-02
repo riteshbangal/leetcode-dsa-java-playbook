@@ -66,7 +66,7 @@ function twoSum(nums, target):
     return []    # If no pair exists; standard Two Sum guarantees a pair.
 ```
 
-**Java implementation:** [TwoSum.java](TwoSum.java) (TODO — existing stub).
+**Java implementation:** [TwoSum.java](TwoSum.java).
 
 **Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
@@ -106,7 +106,7 @@ function isAnagram(s, t):
     return true
 ```
 
-**Java implementation:** [ValidAnagram.java](ValidAnagram.java) (TODO — existing stub).
+**Java implementation:** [ValidAnagram.java](ValidAnagram.java).
 
 **Complexity:** Expected `O(n)` time and `O(d)` extra space for equal-length strings of length `n`, where `d` is the number of distinct characters.
 
@@ -140,7 +140,7 @@ function intersection(nums1, nums2):
     return array(common)
 ```
 
-**Java implementation:** [UniqueCommonElements.java](UniqueCommonElements.java) (TODO — existing stub).
+**Java implementation:** [UniqueCommonElements.java](UniqueCommonElements.java).
 
 **Complexity:** Expected `O(n + m)` time and `O(n + r)` extra space, excluding the returned array; `n` and `m` are input lengths and `r` is the number of distinct shared values.
 
@@ -148,22 +148,52 @@ function intersection(nums1, nums2):
 
 ## 5. First / Last Occurrence Tracking
 
-**Problem:** Track the first and last index of each character in a string. For the Java file's target-based interface, return the corresponding index for `target`, or `-1` if absent.
+**Problem:** Given an unsorted string `s` and a target character, return its first and last indices using zero-based indexing. Return `-1` for each index if the target is absent.
 
 Example:
 
 ```text
 s = "abca"
-first = {a: 0, b: 1, c: 2}
-last  = {a: 3, b: 1, c: 2}
 target = 'a'
-firstOccurrence = 0
-lastOccurrence = 3
+first = 0
+last  = 3
+
+target = 'z'
+first = -1
+last  = -1
 ```
 
-Use `putIfAbsent` to preserve the earliest index and unconditional assignment to update the latest index. For a single target, a direct scan is also sufficient; the maps illustrate the reusable hashing pattern.
+### Variation A — Single target (linear scan)
 
-**Invariant:** After each processed prefix, `first` holds the earliest index and `last` holds the latest index for every character seen so far.
+No HashMap is needed when only one target is queried. Preserve the first matching index and update the last matching index whenever the target appears.
+
+**Invariant:** After each processed prefix, `first` and `last` hold the earliest and latest matching indices, or `-1` if no match has been found.
+
+**Pseudocode:**
+
+```text
+function firstAndLastOccurrence(s, target):
+    first = -1
+    last = -1
+
+    for i from 0 to length(s) - 1:
+        if s[i] == target:
+            if first == -1:
+                first = i
+            last = i
+
+    return [first, last]
+```
+
+**Complexity:** `O(n)` worst-case time and `O(1)` extra space.
+
+**Strong articulation:** “For a single target, I scan once, preserve the first match and overwrite the last match.”
+
+### Variation B — Multiple target queries (hashing)
+
+If many queries use the same unchanged string, build two maps once and reuse them. For example, preprocessing `"abca"` gives `first = {a: 0, b: 1, c: 2}` and `last = {a: 3, b: 1, c: 2}`.
+
+**Invariant:** After each processed prefix, `first` stores the earliest index of every seen character and `last` stores its latest index.
 
 **Pseudocode:**
 
@@ -171,26 +201,30 @@ Use `putIfAbsent` to preserve the earliest index and unconditional assignment to
 function occurrenceMaps(s):
     first = empty map
     last = empty map
+
     for i from 0 to length(s) - 1:
         c = s[i]
         first.putIfAbsent(c, i)
         last[c] = i
+
     return (first, last)
 
-function firstOccurrence(s, target):
-    first, last = occurrenceMaps(s)
-    return first.getOrDefault(target, -1)
+function firstAndLastOccurrence(first, last, target):
+    return [first.getOrDefault(target, -1),
+            last.getOrDefault(target, -1)]
 
-function lastOccurrence(s, target):
-    first, last = occurrenceMaps(s)
-    return last.getOrDefault(target, -1)
+# Preprocess once, outside the query loop.
+first, last = occurrenceMaps(s)
+
+for target in queries:
+    answer = firstAndLastOccurrence(first, last, target)
 ```
 
-**Java implementation:** [FirstLastOccurrenceTracking.java](FirstLastOccurrenceTracking.java) (TODO — existing stub).
+**Complexity:** Expected `O(n)` preprocessing time, expected `O(1)` time per query and `O(d)` extra space, where `d` is the number of distinct characters. For `q` queries, total expected time is `O(n + q)`, excluding storage for query outputs.
 
-**Complexity:** Expected `O(n)` preprocessing time, `O(d)` extra space and expected `O(1)` lookup per target after preprocessing; `d` is the number of distinct characters.
+**Strong articulation:** “I use `putIfAbsent` for the first index and overwrite the last index. I build the maps once and reuse them for every query.”
 
-**Strong articulation:** “I preserve the first index with `putIfAbsent` and overwrite the last index on each occurrence.”
+**Java implementation:** [FirstLastOccurrenceTracking.java](FirstLastOccurrenceTracking.java) (TODO — existing stub). The current interface exposes separate single-target methods; the reusable maps above illustrate the multi-query variation.
 
 ## 6. First Unique Character in a String
 
@@ -223,7 +257,7 @@ function firstUniqChar(s):
     return -1
 ```
 
-**Java implementation:** [FirstUniqueCharacter.java](FirstUniqueCharacter.java) (TODO — existing stub).
+**Java implementation:** [FirstUniqueCharacter.java](FirstUniqueCharacter.java).
 
 **Complexity:** Expected `O(n)` time and `O(d)` extra space, where `d` is the number of distinct characters.
 
@@ -263,7 +297,7 @@ function longestConsecutive(nums):
     return best
 ```
 
-**Java implementation:** [LongestConsecutiveSequence.java](LongestConsecutiveSequence.java) (TODO — existing stub).
+**Java implementation:** [LongestConsecutiveSequence.java](LongestConsecutiveSequence.java).
 
 **Complexity:** Expected `O(n)` time and `O(n)` extra space. Each distinct value belongs to one run, so the total expansion work is linear.
 
