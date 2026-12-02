@@ -5,7 +5,8 @@ import java.util.List;
 
 class MergeIntervals {
     public int[][] merge(int[][] intervals) {
-        Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));
+        // Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
 
         List<int[]> res = new ArrayList<>();
         int[] currentInterval = intervals[0];
