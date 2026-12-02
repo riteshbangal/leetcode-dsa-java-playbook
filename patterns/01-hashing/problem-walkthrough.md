@@ -544,4 +544,15 @@ function containsNearbyDuplicate(nums, k):
 
 **Strong articulation:** “I check the previous k positions for a duplicate and evict the oldest value after insertion.”
 
-> **Recognition rule:** For distance **at most k** (`<= k`), retain the latest index using `map.put(num, i)` to minimize distance. For a variation asking for distance **at least k** (`>= k`), retain the first index using `map.putIfAbsent(num, i)` to maximize distance. In both cases, check that a previous occurrence exists before comparing.
+### Recognition Rule — Index Distance
+
+| | At most `k` | At least `k` |
+| --- | --- | --- |
+| Condition | `distance <= k` | `distance >= k` |
+| Objective | Minimize distance | Maximize distance |
+| Store | Latest index | First index |
+| Map operation | `map.put(num, i)` | `map.putIfAbsent(num, i)` |
+| Time | Expected `O(n)` | Expected `O(n)` |
+| Space | `O(n)` | `O(n)` |
+
+> **Common rule:** Check whether a previous occurrence exists before comparing distances.
