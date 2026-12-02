@@ -427,7 +427,7 @@ function firstDuplicateValue(nums):
     return -1
 ```
 
-**Java implementation:** [FirstDuplicateValue.java](FirstDuplicateValue.java) (TODO — existing stub).
+**Java implementation:** [FirstDuplicateValue.java](FirstDuplicateValue.java).
 
 **Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
