@@ -331,11 +331,37 @@ function groupAnagrams(strs):
     return list(groups.values())
 ```
 
-**Java implementation:** [GroupAnagrams.java](GroupAnagrams.java) (TODO — existing stub).
+**Java implementation:** [GroupAnagrams.java](GroupAnagrams.java).
 
 **Complexity:** Expected `O(n · k · log(k + 1) + n)` time and `O(n · (k + 1))` space including keys and groups, where `n` is the number of words and `k` is the maximum word length.
 
 **Strong articulation:** “I use sorted characters as the group key and append each original word to its matching group.”
+
+**Improvement — frequency-based signature (lowercase English letters):**
+
+Instead of sorting each word, count its characters in a fixed `int[26]` array. Anagrams have identical frequency vectors, so serialize the counts using `Arrays.toString(freq)` as the map key. Delimiters preserve the boundaries between counts; do not use `int[]` directly as a key because Java arrays use identity-based equality.
+
+```java
+private String generateKey(String str) {
+    int[] freq = new int[26];
+    for (int i = 0; i < str.length(); i++) {
+        freq[str.charAt(i) - 'a']++;
+    }
+    return Arrays.toString(freq);
+}
+```
+
+Replace `sortStr(word)` with `generateKey(word)`; the grouping logic remains unchanged.
+
+| Approach | Expected time (for k >= 2) |
+| --- | --- |
+| Sorted signature (comparison-sorting bound) | `O(n · k log k)` |
+| Fixed-alphabet frequency signature | `O(n · k)` |
+
+More generally, frequency counting takes expected `O(n · (k + 1))` time, including empty words. With 26 fixed-size Java integer counters, the serialized keys have bounded length, so auxiliary key and map storage is `O(n)`; group lists also hold `O(n)` references to the original strings. The helper uses `O(1)` extra working space. The improvement eliminates sorting, rather than merely reducing constant overhead.
+
+The linked Java file currently uses the sorted-signature approach with `computeIfAbsent` and `new ArrayList<>(groupMap.values())`; the frequency signature above is an optional optimization, not a change to that implementation.
+
 
 ## 9. Pair With Absolute Difference `k`
 

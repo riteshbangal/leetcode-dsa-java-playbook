@@ -68,7 +68,7 @@ Time and space complexity
 | Intersection | Unique values common to two arrays | Membership set + result set | Check membership and deduplicate result | [Unique Common Elements](problem-walkthrough.md#4-unique-common-elements-of-two-arrays) |
 | First / last occurrence | Earliest or latest index | Map: value → index | Preserve first; overwrite last | [First / Last Occurrence Tracking](problem-walkthrough.md#5-first--last-occurrence-tracking) |
 | Consecutive values | Longest consecutive sequence in unsorted input | Set of all distinct values | Expand only if `x - 1` is absent | [Longest Consecutive Sequence](problem-walkthrough.md#7-longest-consecutive-sequence) |
-| Grouping by property | Items with a common signature | Map: signature → list of items | Compute key and append original item | [Group Anagrams](problem-walkthrough.md#8-group-anagrams--grouping-by-property) |
+| Grouping by property | Items with a common signature | Map: signature → list of items | Compute sorted or frequency key; append original item | [Group Anagrams](problem-walkthrough.md#8-group-anagrams--grouping-by-property) |
 | Bounded recent lookup | Duplicate within index distance `k` | Set of recent values | Check, insert and evict oldest | [Contains Nearby Duplicate](problem-walkthrough.md#12-contains-nearby-duplicate--distance--k) |
 
 ## 4. Common Invariant
@@ -128,6 +128,7 @@ Typical hashing solutions have expected `O(n)` time and `O(n)` extra space. Basi
 | Longest consecutive sequence, expand only from starts | Expected `O(n)` | `O(d)` |
 | Bounded membership window (`k > 0`) | Expected `O(n)` | `O(min(n, k + 1))` |
 | Group anagrams using sorted signatures | Expected `O(n · k log k)` for `k >= 2` | `O(n · (k + 1))` including keys and groups |
+| Group anagrams using frequency signatures (26 lowercase letters) | Expected `O(n · (k + 1))` | `O(n)` including bounded keys and group references |
 
 `n`, `m` = input lengths (or number of words); `d` = distinct values; `r` = distinct common values; `k` = window bound or maximum word length, depending on the problem. Extra space excludes the returned output unless stated otherwise.
 
@@ -136,6 +137,7 @@ Typical hashing solutions have expected `O(n)` time and `O(n)` extra space. Basi
 - One or a constant number of linear scans → usually `O(n)` time, if work per item is constant on average.
 - Store up to `n` values → `O(n)` space; use `O(d)` when only distinct values are stored.
 - `n` words, sorting up to `k` characters per word → `O(n · k log k)` time for `k >= 2`.
+- Fixed-alphabet anagram grouping: count characters in `int[26]` and serialize with `Arrays.toString(freq)` instead of sorting → expected `O(n · k)` for `k >= 1`. Use a content-based key, not the array itself. See [Group Anagrams improvement](problem-walkthrough.md#8-group-anagrams--grouping-by-property).
 - Two arrays of lengths `n` and `m`, each scanned once → usually `O(n + m)` time.
 - Nested loops do not automatically mean quadratic time: count the total work. Each distinct value in Longest Consecutive Sequence belongs to only one expanded run.
 
