@@ -469,7 +469,7 @@ function firstValueWithThirdOccurrence(nums):
 
 ## 12. Contains Nearby Duplicate — Distance ≤ `k`
 
-**Problem:** Return `true` if two distinct indices contain the same value and their index distance is at most `k`.
+**Problem:** Given an integer array `nums` and an integer `k`, return `true` if two distinct indices `i` and `j` satisfy `nums[i] == nums[j]` and `abs(i - j) <= k`. Otherwise, return `false`.
 
 Example:
 
@@ -477,9 +477,50 @@ Example:
 nums = [1, 2, 3, 1]
 k = 3 -> true
 k = 2 -> false
+
+nums = [1, 2, 1, 1]
+k = 3 -> true  (indices 0 and 2, distance 2)
+k = 1 -> true  (indices 2 and 3, distance 1)
 ```
 
-Combine hashing with a sliding window: only the previous `k` positions can match the current index.
+### Approach A — HashMap (latest index)
+
+For each value, remember its latest index. The latest occurrence minimizes the distance to the current index. Check for an earlier match before updating the index.
+
+**Invariant:** Before processing index `i`, the map stores the latest index of every previously encountered value.
+
+**Pseudocode:**
+
+```text
+function containsNearbyDuplicate(nums, k):
+    if k <= 0:
+        return false
+
+    map = empty map
+    for i from 0 to length(nums) - 1:
+        num = nums[i]
+
+        if map.containsKey(num):
+            previousIndex = map.get(num)
+            if i - previousIndex <= k:
+                return true
+
+        map.put(num, i)
+
+    return false
+```
+
+Use `<= k`, not `== k`. Use `put`, not `putIfAbsent`, because an earlier occurrence may be too far away while a more recent occurrence is close enough.
+
+**Java implementation:** [ContainsNearbyDuplicate.java](ContainsNearbyDuplicate.java).
+
+**Complexity:** Expected `O(n)` time and `O(d)` extra space, where `d` is the number of distinct values (worst case `O(n)`).
+
+**Strong articulation:** “I track the latest index of each value and check whether its distance from the current index is at most k.”
+
+### Approach B — HashSet + Sliding Window (space optimization)
+
+Only the previous `k` positions can match the current index, so a bounded set is sufficient.
 
 **Invariant:** Before index `i`, `window` contains the values from indices `max(0, i-k)` through `i-1`. These values are distinct whenever the scan has not already returned `true`.
 
@@ -499,8 +540,8 @@ function containsNearbyDuplicate(nums, k):
     return false
 ```
 
-**Java implementation:** [ContainsNearbyDuplicate.java](ContainsNearbyDuplicate.java) (TODO — existing stub).
-
 **Complexity:** Expected `O(n)` time and `O(min(n, k + 1))` extra space for positive `k`, including the temporary insertion before eviction; `O(1)` extra space for `k <= 0`.
 
 **Strong articulation:** “I check the previous k positions for a duplicate and evict the oldest value after insertion.”
+
+> **Recognition rule:** For distance **at most k** (`<= k`), retain the latest index using `map.put(num, i)` to minimize distance. For a variation asking for distance **at least k** (`>= k`), retain the first index using `map.putIfAbsent(num, i)` to maximize distance. In both cases, check that a previous occurrence exists before comparing.
