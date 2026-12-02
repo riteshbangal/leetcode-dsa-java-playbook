@@ -444,7 +444,7 @@ nums = [4, 7, 4, 4, 7]
 answer = 4
 ```
 
-A set cannot distinguish between one, two or three occurrences; store a frequency per value.
+A set cannot distinguish between one, two or three occurrences; store a frequency per value. Increment before checking the threshold: checking for `3` before incrementing would detect the fourth occurrence.
 
 **Invariant:** After processing each value, `freq` contains the exact counts in the processed prefix.
 
@@ -453,14 +453,15 @@ A set cannot distinguish between one, two or three occurrences; store a frequenc
 ```text
 function firstValueWithThirdOccurrence(nums):
     freq = empty map
-    for x in nums:
-        freq[x] = freq.getOrDefault(x, 0) + 1
-        if freq[x] == 3:
-            return x
+    for num in nums:
+        count = freq.getOrDefault(num, 0) + 1
+        freq[num] = count
+        if count == 3:
+            return num
     return -1
 ```
 
-**Java implementation:** [FirstThirdOccurrence.java](FirstThirdOccurrence.java) (TODO — existing stub).
+**Java implementation:** [FirstThirdOccurrence.java](FirstThirdOccurrence.java).
 
 **Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
