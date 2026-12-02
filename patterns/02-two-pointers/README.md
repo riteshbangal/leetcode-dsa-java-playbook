@@ -1,342 +1,218 @@
 # Two Pointers
 
-Two Pointers is useful when two positions can move through one or more sequences while each movement safely eliminates work that no longer needs to be reconsidered.
+Two Pointers is a strategy for coordinating positions in one or more sequences so that each movement safely eliminates candidates or builds a correct result. Sorting is useful when comparisons determine direction; it is not required for positional symmetry or stable compaction.
 
-Detailed problem-by-problem revision notes are kept separately in [problem-walkthrough.md](problem-walkthrough.md).
+For problem definitions, examples, invariants and complete pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-## Core Mental Model
-
-```mermaid
-flowchart TD
-    A[Problem statement] --> B[Important clues]
-    B --> C[Choose pointer form]
-    C --> D[Define each pointer precisely]
-    D --> E[State the invariant]
-    E --> F[Prove safe pointer movement]
-    F --> G[Handle boundaries and duplicates]
-    G --> H[Java implementation]
-    H --> I[Time and space]
-```
-
-The central question is not merely:
+## 1. Core Mental Model
 
 ```text
-Can I use two indices?
+Problem statement → Important clues → Choose pointer form
+        ↓
+Define pointer roles → Invariant → Prove safe movement
+        ↓
+Handle boundaries / duplicates → Algorithm → Java implementation
+        ↓
+Time and space complexity
 ```
-
-It is:
-
-```text
-After observing the current state, which pointer movement is safe,
-and what candidates does that movement prove unnecessary?
-```
-
-## Pattern vs Pointer vs Invariant
 
 | Concept | Meaning | Example |
 | --- | --- | --- |
-| Pattern | Reusable problem-solving strategy | Two Pointers |
+| Pattern | Reusable strategy | Two Pointers |
 | Pointer | Index with a precise responsibility | `left`, `right`, `slow`, `fast`, `write` |
-| Invariant | Correctness fact that remains true | Any valid remaining pair is inside `[left, right]` |
-| Movement rule | Safe reduction of the remaining work | Sum too small → `left++` |
-| Algorithm | Complete steps for a specific problem | Sort, anchor, scan, skip duplicates |
+| Invariant | What remains true throughout the algorithm | Any valid remaining pair is inside the search interval |
+| Movement rule | Which position changes and why | Sum too small → `left++` because no remaining partner can make that endpoint work |
+| Algorithm | Complete problem-specific steps | Sort, fix anchor, scan, skip duplicates |
 
-## Three Main Forms
-
-### 1. Opposite-direction pointers
-
-```mermaid
-flowchart LR
-    L[Left] --> C[Remaining interval]
-    R[Right] --> C
-```
+## 2. Pattern Recognition Map
 
 ```text
-left starts at the beginning
-right starts at the end
-both move toward the center
+                      TWO POINTERS
+                           |
+       +-------------------+-------------------+
+       |                   |                   |
+   OPPOSITE             SAME DIRECTION      ACROSS ARRAYS
+   left / right         slow / fast         first / second
+       |                   |                   |
+   Sorted pair          Stable compaction   Merge / compare
+   Palindrome           Unique prefix       sorted sequences
+   Endpoint optimum     Move zeroes             |
+   Sorted squares                           write from end
+       |
+   Need three values?
+       |
+   Sort + anchor + left/right
 ```
 
-Use this form when:
+### Fast Decision Rules
 
-- Input is sorted and comparison permits safe elimination.
-- Mirrored positions must match.
-- The best candidate may come from either endpoint.
-- A pair defines an interval, width, or container.
+| Recognition clue | Pointer form | Core decision |
+| --- | --- | --- |
+| Sorted pair; sum must meet a target | Opposite direction | Too small → left; too large → right |
+| Mirrored positions must match | Opposite direction | Match → move both; mismatch → fail or check allowed skip |
+| Choose best endpoint pair | Opposite direction | Discard boundary only when its alternatives cannot improve the answer |
+| In-place retention / unique prefix / stable order | Same direction | Read every value; write accepted values |
+| Largest remaining value comes from an endpoint | Opposite direction + output index | Write larger candidate from the end |
+| Merge two sorted sequences in existing suffix space | Across arrays + output index | Write largest remaining value from the end |
+| Three values form a target | Sort + fixed anchor + opposite direction | Solve remaining pair problem for each anchor |
 
-Examples:
+## 3. Variation Map
 
-- Sorted Two Sum
-- Palindrome check
-- Squares of a Sorted Array
-- Valid Palindrome II
-- Container With Most Water
-- 3Sum inner search
+| Variation | Recognition clue | Pointer roles / key logic | Problem |
+| --- | --- | --- | --- |
+| Sorted pair search | Two distinct indices, target sum | Boundaries; discard too-small/too-large endpoint | [Sorted Two Sum](problem-walkthrough.md#1-sorted-two-sum--pair-existence) |
+| Mirrored comparison | Same sequence in reverse | Compare ends; move both on match | [Basic Palindrome](problem-walkthrough.md#2-basic-palindrome-check) |
+| Stable compaction | Remove selected values in place | Fast reads; slow writes retained values | [Remove Element](problem-walkthrough.md#3-remove-element--stable-in-place-compaction) |
+| Sorted deduplication | Adjacent duplicates; unique prefix | Compare candidate to last retained value | [Remove Duplicates](problem-walkthrough.md#4-remove-duplicates-from-sorted-array) |
+| Stable partition | Nonzeros first, zeros last | Compact, then fill suffix | [Move Zeroes](problem-walkthrough.md#5-move-zeroes) |
+| Sorted transformation | Largest square at an endpoint | Select larger square; fill output backwards | [Sorted Squares](problem-walkthrough.md#6-squares-of-a-sorted-array) |
+| In-place merge | Two sorted inputs, spare capacity | Read from both ends; write largest remaining | [Merge Sorted Array](problem-walkthrough.md#7-merge-sorted-array) |
+| One permitted deletion | Palindrome except one mismatch | Test both skip ranges once | [Valid Palindrome II](problem-walkthrough.md#8-valid-palindrome-ii) |
+| Endpoint optimization | Max area from two lines | Record area; discard shorter boundary | [Container With Most Water](problem-walkthrough.md#9-container-with-most-water) |
+| Fixed anchor + pair search | Unique triplets sum to zero | Sort; fix anchor; scan; deduplicate | [3Sum](problem-walkthrough.md#10-3sum) |
 
-### 2. Same-direction slow-fast pointers
+## 4. Common Invariant
 
-```mermaid
-flowchart LR
-    S[Slow: next write position] --> P[Valid prefix]
-    F[Fast: current input] --> U[Unprocessed suffix]
-```
+> Before each iteration, the processed region or eliminated candidates are already accounted for; pointer movement preserves that correctness fact.
 
-```text
-fast reads every original value
-slow maintains the result boundary or next write position
-```
+| Variation | Invariant |
+| --- | --- |
+| Shrinking pair search | Any valid remaining pair lies inside `[left, right]`. |
+| Mirrored comparison | All mirrored pairs outside `[left, right]` have matched. |
+| Stable compaction | The prefix before `slow` contains exactly the retained values from the original processed prefix in order. |
+| Sorted unique prefix | The prefix before `slow` contains exactly the distinct processed values in sorted order. |
+| Reverse output / merge | Positions after `write` hold the largest selected values in their final positions. |
+| Endpoint optimization | The best examined value is saved; no discarded boundary can produce a better result. |
+| Fixed anchor | Any new valid pair for this anchor remains within the two-pointer interval. |
 
-Use this form when the problem asks to:
+### Why movement is safe
 
-- Remove selected values in place.
-- Compact retained values.
-- Remove adjacent duplicates from sorted input.
-- Preserve the relative order of retained values.
+| Case | Reason |
+| --- | --- |
+| Sorted pair sum too small | Even the largest remaining partner is insufficient for the current left value. |
+| Sorted pair sum too large | Even the smallest remaining partner is excessive for the current right value. |
+| Palindrome match | The mirrored pair has been resolved. |
+| Stable compaction | The next write position never overtakes unread input. |
+| Container optimization | Keeping the shorter boundary while reducing width cannot increase area beyond the current area. |
+| Merge from end | The largest remaining value belongs at the final unfilled position, which is safe workspace. |
 
-Examples:
+## 5. Java Tools and Reusable Idioms
 
-- Remove Element
-- Remove Duplicates from Sorted Array
-- Move Zeroes
+### Pointer roles and loop boundaries
 
-### 3. Pointers across two arrays
+| Role | Initialization | Loop / comparison | Return |
+| --- | --- | --- | --- |
+| Opposite boundaries | `left = 0; right = n - 1` | `left < right` for two distinct indices | Problem-specific |
+| Consume all values (squares) | `left = 0; right = n - 1` | `left <= right` | Result array |
+| Next write position | `slow = 0` | Read all values with `fast` | `slow` if count required |
+| Unique prefix, nonempty array | `slow = 1` | Compare with `nums[slow - 1]` | `slow` |
+| Last retained index, nonempty array (alternative) | `slow = 0` | Compare with `nums[slow]` | `slow + 1` |
+| Merge inputs | `first = m - 1; second = n - 1` | Both indices nonnegative | Mutated input |
+| Fixed anchor | `i = 0; left = i + 1; right = n - 1` | `i < n - 2` and `left < right` | Unique triplets |
 
-```mermaid
-flowchart LR
-    A[Pointer in array 1] --> C[Compare]
-    B[Pointer in array 2] --> C
-    C --> W[Write merged result]
-```
-
-Use this form when two independently sorted sequences must be:
-
-- Merged
-- Compared
-- Intersected
-- Synchronized
-
-Example:
-
-- Merge Sorted Array
-
-## Pointer Roles Must Be Defined Before Coding
-
-The initialization, comparison, writing, and return value must agree with the pointer definition.
-
-| Pointer meaning | Typical initialization | Typical return |
-| --- | ---: | ---: |
-| Left boundary | `0` | Problem-dependent |
-| Right boundary | `n - 1` | Problem-dependent |
-| Next write position / retained count | `0` or `1` | `slow` |
-| Last retained index | `0` | `slow + 1` |
-| Output position filled from the end | `n - 1` | Output array |
-| Last valid value in first input | `m - 1` | Not returned |
-
-Do not mix conventions. If `slow` means next write position, write first and then increment:
-
-```java
-nums[slow] = nums[fast];
-slow++;
-```
-
-## Core Templates
+Do not mix next-write and last-retained-index conventions.
 
 ### Opposite-direction pair search
 
 ```java
-int left = 0;
-int right = nums.length - 1;
-
+int left = 0, right = nums.length - 1;
 while (left < right) {
-    long value = evaluate(nums, left, right);
-
-    if (value < target) {
-        left++;
-    } else if (value > target) {
-        right--;
-    } else {
-        return true;
-    }
+    long sum = (long) nums[left] + nums[right];
+    if (sum < target) left++;
+    else if (sum > target) right--;
+    else return true;
 }
+return false;
 ```
 
 ### Same-direction stable compaction
 
 ```java
 int slow = 0;
-
 for (int fast = 0; fast < nums.length; fast++) {
     if (shouldRetain(nums[fast])) {
         nums[slow] = nums[fast];
         slow++;
     }
 }
-
 return slow;
 ```
+
+`shouldRetain` is a problem-specific predicate, e.g. `nums[fast] != val` for Remove Element.
 
 ### Merge from the end
 
 ```java
-int first = m - 1;
-int second = n - 1;
-int write = m + n - 1;
-
+int first = m - 1, second = n - 1, write = m + n - 1;
 while (first >= 0 && second >= 0) {
-    if (nums1[first] > nums2[second]) {
+    if (nums1[first] > nums2[second])
         nums1[write--] = nums1[first--];
-    } else {
+    else
         nums1[write--] = nums2[second--];
-    }
 }
-
-while (second >= 0) {
+while (second >= 0)
     nums1[write--] = nums2[second--];
-}
 ```
 
-## Common Invariants
+| Java idiom | Purpose |
+| --- | --- |
+| `s.charAt(i)` / `s.length()` | String indexing and bounds |
+| `nums.length` | Array length |
+| `(long) nums[left] + nums[right]` | Widen before adding to avoid overflow |
+| `x * x` | Square (not `x ^ 2`); ensure the result fits the type |
+| `Math.min(a, b)`, `Math.max(a, b)` | Limiting height / best answer |
+| `Arrays.sort(nums)` | Create sorted order (mutates input) |
+| `result.add(Arrays.asList(nums[i], nums[left], nums[right]))` | Record a triplet |
 
-### Shrinking search interval
+## 6. Complexity
 
-> At the beginning of every iteration, any valid candidate not already found must lie inside `[left, right]`. Every candidate involving an index outside this interval has been safely eliminated.
-
-### Mirrored comparison
-
-> Before every comparison, all mirrored pairs outside `[left, right]` have already been confirmed equal.
-
-### Stable compaction
-
-> Before processing `fast`, `nums[0 ... slow-1]` contains exactly the accepted values from the original indices `0 ... fast-1`, in their original relative order.
-
-### Filling output from the end
-
-> Before the next comparison, every position after `write` contains the largest values already selected, in its correct final position.
-
-### Fixed anchor plus Two Pointers
-
-> For the current anchor, every valid unexplored pair must lie inside `[left, right]`; all pairs involving discarded boundaries have been eliminated.
-
-## Why Sorting Often Matters
-
-Sorting creates direction:
-
-```text
-sum too small → move left to a larger value
-sum too large → move right to a smaller value
-```
-
-Without ordering, moving a pointer does not predictably change the sum.
-
-Sorting can also:
-
-- Group duplicates together.
-- Make local duplicate checks sufficient.
-- Put the largest absolute square at one of the endpoints.
-- Enable early stopping in 3Sum.
-
-Sorting is not required when pointer movement comes from position rather than value, such as palindrome symmetry or stable compaction.
-
-## Loop Boundary Rules
-
-| Condition | Meaning | Typical use |
+| Scenario | Time | Auxiliary working space |
 | --- | --- | --- |
-| `left < right` | Two different indices are required | Pair search, palindrome, container |
-| `left <= right` | A final single element must also be processed | Sorted Squares |
-| `fast < nums.length` | Inspect every input value | Compaction |
-| `first >= 0 && second >= 0` | Both merge inputs still have values | Merge Sorted Array |
-| `i < nums.length - 2` | Leave two values after the anchor | 3Sum |
+| Opposite-direction scan | `O(n)` | `O(1)` |
+| Stable compaction / two sequential passes | `O(n)` | `O(1)` |
+| Sorted squares | `O(n)` | `O(1)` + required `O(n)` output |
+| Merge two sorted arrays | `O(m + n)` | `O(1)` |
+| Palindrome with at most one deletion | `O(n)` | `O(1)` |
+| Sort + anchor + two-pointer search (3Sum) | `O(n²)` | Sorting-dependent + required `O(r)` output |
 
-## Complexity Memory Rules
+`n` and `m` are input lengths; `r` is the number of returned triplets. The 3Sum scan itself needs constant working space; Java sorting workspace depends on implementation.
 
-Two pointers usually scan monotonically:
+### Complexity Memory Rules
 
-```text
-left moves at most n positions
-right moves at most n positions
-→ O(n), not O(n²)
-```
+- Both pointers move monotonically → at most a linear number of steps in one scan, not quadratic.
+- Two sequential linear passes → `O(n)`, not `O(n²)`.
+- One anchor loop with a fresh linear inner scan → `O(n²)`.
+- Sorting unsorted input adds its own time and possible workspace; do not sort if the requirement already gives ordering or requires original order.
+- A write pointer is just a variable. Distinguish required output space from working space.
 
-An outer anchor changes the analysis:
+## 7. Common Mistakes
 
-```text
-n anchors × O(n) two-pointer scan
-→ O(n²)
-```
+| Mistake | Correct approach |
+| --- | --- |
+| Initializing right to length | Start at `length - 1`. |
+| Confusing `left < right` with `left <= right` | Use strict inequality for distinct indices; include the middle when every item must be consumed. |
+| Confusing pointer roles, conditions and invariants | State what is already guaranteed, not just what the pointers do. |
+| Moving a boundary without a safety argument | Explain why all candidates discarded by the move cannot help. |
+| Counting retained values without writing them | Write at slow, then increment. |
+| Mixing next-write and last-retained conventions | Align initialization, comparison and return value. |
+| Destroying relative order | Use stable forward compaction when order matters. |
+| Overwriting input during merge | Write from the end and copy remaining second-array values. |
+| Using XOR for squaring / ignoring overflow | Multiply; widen before arithmetic when required. |
+| Stalling on equal endpoints | Ensure every loop iteration advances or terminates. |
+| Allocating substrings for one-deletion palindrome | Check inclusive index ranges directly, with no second deletion. |
+| Moving the taller container boundary | Move the shorter one; ties can move either. |
+| Repeating 3Sum triplets | Skip duplicate anchors and endpoint values after a match. |
+| Ignoring sort cost or output space | Account for both explicitly. |
 
-Common space results:
+## 8. Revision Checklist
 
-```text
-Only pointer variables
-→ O(1) auxiliary space
-```
-
-```text
-Required result array of length n
-→ O(n) output space, O(1) extra working space
-```
-
-```text
-Returned list of k triplets
-→ O(k) result space
-```
-
-## Implemented Problems
-
-- [SortedTwoSum.java](SortedTwoSum.java)
-- [ValidPalindrome.java](ValidPalindrome.java)
-- [RemoveElement.java](RemoveElement.java)
-- [RemoveDuplicatesSortedArray.java](RemoveDuplicatesSortedArray.java)
-- [MoveZeroes.java](MoveZeroes.java)
-- [SortedSquares.java](SortedSquares.java)
-- [MergeSortedArray.java](MergeSortedArray.java)
-- [ValidPalindromeII.java](ValidPalindromeII.java)
-- [ContainerWithMostWater.java](ContainerWithMostWater.java)
-- [ThreeSum.java](ThreeSum.java)
-
-## Common Mistakes
-
-- Using `right = nums.length` instead of `nums.length - 1`
-- Using `left <= right` when two different indices are required
-- Using `left < right` when the middle value must still be written
-- Describing pointer roles instead of stating a correctness invariant
-- Moving a pointer without proving why discarded candidates are impossible
-- Advancing `slow` without first writing the retained value
-- Counting valid values but failing to compact them into the prefix
-- Mixing “next write position” with “last retained index” conventions
-- Overwriting unprocessed values when merging from the beginning
-- Forgetting to copy remaining values from the second merge array
-- Treating a write index as an additional search pointer
-- Using `^ 2` for squaring in Java; `^` means XOR
-- Ignoring equal endpoint values and creating an infinite loop
-- Allocating substrings for Valid Palindrome II
-- Moving the taller container boundary instead of the shorter one
-- Forgetting anchor and pointer duplicate skipping in 3Sum
-- Saying (O(1)) space without clarifying whether required output is counted
-
-## Fast Decision Map
-
-```mermaid
-flowchart TD
-    A[Need coordinated positions?] --> B{One sequence or two?}
-    B -->|Two sorted sequences| C[Across two arrays]
-    B -->|One sequence| D{What changes?}
-    D -->|Search interval shrinks| E[Opposite direction]
-    D -->|Read and write move forward| F[Slow-fast compaction]
-    E --> G{Need three values?}
-    G -->|No| H[Direct left-right scan]
-    G -->|Yes| I[Sort + anchor + left-right]
-```
-
-## Revision Checklist
-
-- Can I name the pointer form before coding?
-- Can I define exactly what every pointer represents?
-- Can I state the invariant as a fact already guaranteed to be true?
-- Can I prove why the selected pointer movement is safe?
-- Does my loop condition match whether one or two indices remain relevant?
-- If I write in place, did I write before advancing the write boundary?
-- If the input is sorted, am I using its ordering rather than adding unnecessary hashing?
-- Did I handle empty and one-element inputs?
-- Did I handle equal values and duplicates without stalling?
-- Did I distinguish output space from auxiliary working space?
+- [ ] Can I identify the correct pointer form and explain why it applies?
+- [ ] Can I define the responsibility of every pointer?
+- [ ] Can I state the invariant and prove safe pointer movement?
+- [ ] Do initialization, loop bounds and return values match the pointer convention?
+- [ ] If compaction is in place, do I write before advancing the write index?
+- [ ] Have I preserved required input order and used sorting only when appropriate?
+- [ ] Have I handled empty inputs, single elements, equal values and duplicates?
+- [ ] Have I covered the remaining input in merge, and the final middle value in sorted squares?
+- [ ] Can I derive complete pseudocode independently and explain time, working space and output space separately?
+- [ ] Can I explain the approach in one or two concise interview sentences?
