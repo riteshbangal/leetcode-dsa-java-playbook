@@ -93,18 +93,18 @@ k = 2
 valid prefix = [1, 4]
 ```
 
-Same-direction pointers: `fast` reads each original value; `slow` is the next write position and retained count. Write the retained value before advancing `slow`. This stable variant is stronger than the order-independent LeetCode 27 requirement.
+Same-direction pointers: the for-each loop implicitly advances the read position; `slow` is the only explicit index, representing the next write position and retained count. The write position never overtakes the read position, so unread elements are safe. Write the retained value before advancing `slow`. This stable variant is stronger than the order-independent LeetCode 27 requirement.
 
-**Invariant:** Before processing `fast`, `nums[0 ... slow-1]` contains exactly the retained values from the original processed prefix, in their original order.
+**Invariant:** Before processing each value, `nums[0 ... slow-1]` contains exactly the retained values from the original processed prefix, in their original order.
 
 **Pseudocode:**
 
 ```text
 function removeElement(nums, val):
     slow = 0
-    for fast from 0 to length(nums) - 1:
-        if nums[fast] != val:
-            nums[slow] = nums[fast]
+    for each num in nums:
+        if num != val:
+            nums[slow] = num
             slow++
     return slow
 ```
