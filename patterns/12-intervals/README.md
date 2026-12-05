@@ -4,7 +4,7 @@ Intervals is a strategy for reasoning about relationships between ranges rather 
 
 For problem definitions, examples, invariants and complete pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-**Chapter status:** In progress. Merge Intervals (56) and Meeting Rooms (252) were independently implemented after guided conceptual learning. Independent revision and the remaining variations are pending.
+**Chapter status:** In progress. Merge Intervals (56) and Meeting Rooms (252) were independently implemented after guided conceptual learning. Insert Interval (57) was implemented with guided reasoning. Independent revision and the remaining variations are pending.
 
 ## 1. Core Mental Model
 
@@ -95,7 +95,7 @@ Touching closed intervals share a point; back-to-back meetings usually do not co
 | Keep as many compatible intervals as possible | End ordering + greedy selection | Which choice preserves future opportunities? |
 | Find common ranges in two sorted, disjoint lists | Two pointers | Which range can be safely retired? |
 
-Merging and conflict detection have been implemented. The remaining rows are recognition cues for upcoming exercises, not completed algorithms.
+Merging, conflict detection and insertion have been implemented. The remaining rows are recognition cues for upcoming exercises, not completed algorithms.
 
 ## 3. Variation Map
 
@@ -103,8 +103,8 @@ Merging and conflict detection have been implemented. The remaining rows are rec
 | --- | --- | --- | --- | --- |
 | Merge ranges | Return the union as disjoint intervals | Sort by start + active range | [Merge Intervals (56)](problem-walkthrough.md#1-merge-intervals) | Independently implemented after guided reasoning |
 | Conflict detection | Can all meetings be attended? | Start ordering + overlap detection | [Meeting Rooms (252)](problem-walkthrough.md#2-meeting-rooms) | Independently implemented after guided reasoning |
-| Insert range | Input is already sorted and disjoint | Linear traversal | Insert Interval (57) | Next |
-| Remove overlaps | Minimize removals / maximize compatible intervals | Greedy + end ordering | Non-overlapping Intervals (435) | Pending |
+| Insert range | Input is already sorted and disjoint | Linear traversal | [Insert Interval (57)](problem-walkthrough.md#3-insert-interval) | Guided implementation; independent revision pending |
+| Remove overlaps | Minimize removals / maximize compatible intervals | Greedy + end ordering | Non-overlapping Intervals (435) | Next |
 | Intersect lists | Two sorted, internally disjoint lists | Two pointers | Interval List Intersections (986) | Pending |
 | Cover intervals | Minimize points needed to hit ranges | Greedy interval boundaries | Minimum Number of Arrows (452) | Optional |
 
@@ -127,6 +127,16 @@ For Meeting Rooms:
 | Processed prefix | All previously processed meetings are mutually non-overlapping, provided the scan has not returned false. |
 | `currentInterval` | Represents the last processed meeting, not a merged range. |
 
+For Insert Interval:
+
+| State | Invariant |
+| --- | --- |
+| `resIntervals` | Contains finalized, sorted, mutually non-overlapping intervals. |
+| `newInterval` | Represents the union of the original new interval and all processed intervals merged into it. |
+| `toBeInserted` | True until the merged new interval has been appended exactly once. |
+
+Together, the result and the pending new interval (if not yet inserted) cover exactly the union of the processed input intervals and the original new interval.
+
 ### Why sorting by start is useful
 
 After sorting, for two valid intervals in order:
@@ -148,6 +158,8 @@ If the current end is less than the next start, it is less than every later star
 
 For Meeting Rooms, if consecutive meetings A and B do not conflict, `aEnd <= bStart`. Since every later start is at least `bStart`, A cannot conflict with a later meeting. Checking consecutive meetings is sufficient; return false at the first conflict. Unlike Merge Intervals, no merging or output list is needed.
 
+For Insert Interval, the input is already sorted and internally disjoint. Classify each existing interval relative to the expanding new interval: strictly before, strictly after, or overlapping. Once an existing interval starts after the new end, every later interval must also start after that end, so the new interval can be finalized exactly once.
+
 Sorting by start is not a universal rule. End-order greedy selection and two-list traversal will receive their own invariants when studied.
 
 ## 5. Java Tools and Reusable Idioms
@@ -164,6 +176,9 @@ Sorting by start is not a universal rule. End-order greedy selection and two-lis
 | Merge overlapping ranges (arbitrary order) | `Math.min(a[0], b[0])`, `Math.max(a[1], b[1])` |
 | Extend active range after sorting | `current[1] = Math.max(current[1], next[1])` |
 | Collect finalized intervals | `List<int[]> result = new ArrayList<>()` |
+| Existing interval strictly before new range | `current[1] < newInterval[0]` |
+| Existing interval strictly after new range | `current[0] > newInterval[1]` |
+| Track pending insertion | `boolean toBeInserted = true;` |
 | Return an array | `result.toArray(new int[result.size()][])` |
 
 Avoid subtraction-based comparators such as `a[0] - b[0]`, which can overflow. Sorting and modifying interval rows can mutate the input; copy first if the contract requires preservation.
@@ -204,6 +219,29 @@ return true
 
 This assumes positive-duration meetings where touching boundaries are allowed. See [MeetingRooms.java](MeetingRooms.java).
 
+### Insert into already sorted disjoint ranges
+
+```text
+result = empty list
+toBeInserted = true
+for each current interval:
+    if current.end < new.start:
+        append current
+    else if current.start > new.end:
+        if toBeInserted:
+            append new
+            toBeInserted = false
+        append current
+    else:
+        new.start = min(new.start, current.start)
+        new.end = max(new.end, current.end)
+if toBeInserted:
+    append new
+return result
+```
+
+Closed intervals are assumed. The flag prevents duplicate insertion; the final append handles empty input and a new interval that remains pending at the end. See [InsertInterval.java](InsertInterval.java).
+
 ## 6. Complexity
 
 | Scenario | Time | Auxiliary working space |
@@ -213,8 +251,9 @@ This assumes positive-duration meetings where touching boundaries are allowed. S
 | Merge already sorted intervals | `O(n)` | `O(1)` working state + result storage |
 | Sort + merge (Merge Intervals) | `O(n log n)` | `O(n)` worst-case sorting workspace + result storage |
 | Sort + conflict detection (Meeting Rooms) | `O(n log n)` | `O(n)` worst-case sorting workspace; scan uses `O(1)` |
+| Insert Interval (already sorted) | `O(n)` | `O(1)` working state + `O(n)` result storage |
 
-Here `n` is the number of input intervals and `r` is the number of returned intervals. The result list and final returned array each use `O(r)` references, with `r <= n`. The merging scan uses constant working state apart from result storage. Overall worst-case space is `O(n)`.
+Here `n` is the number of input intervals and `r` is the number of returned intervals. The result list and final returned array each use `O(r)` references, with `r <= n` for Merge Intervals and `r <= n + 1` for Insert Interval. The merging scan uses constant working state apart from result storage. Overall worst-case space is `O(n)`.
 
 ### Complexity Memory Rules
 
@@ -237,6 +276,9 @@ Here `n` is the number of input intervals and `r` is the number of returned inte
 | Discarding a disjoint finalized range | Append it to the result and start a new active range. |
 | Merging meetings when only conflict detection is required | Return false on the first conflict; otherwise advance to the next meeting. |
 | Treating back-to-back meetings as conflicting | Use strict `>` for the end-to-start comparison. |
+| Merging disjoint intervals during insertion | Merge only when neither strictly-before nor strictly-after condition holds. |
+| Combining insertion flag with interval classification | Check the flag inside the after branch; always preserve the existing interval. |
+| Forgetting a pending insertion after traversal | Append the new interval if the flag remains true. |
 | Forgetting the active interval after the loop | Append it once after traversal. |
 | Accessing index 0 when empty input is allowed | Handle the empty-input case before initialization. |
 | Accidentally mutating input | Copy the outer array and rows when preservation is required. |
@@ -256,5 +298,8 @@ Here `n` is the number of input intervals and `r` is the number of returned inte
 - [ ] Can I explain why consecutive comparisons suffice for Meeting Rooms?
 - [ ] Can I distinguish the Meeting Rooms invariant from the merging invariant?
 - [ ] Can I implement Meeting Rooms without merging or allocating an output list?
+- [ ] Can I classify intervals as before, overlapping or after without sorting again?
+- [ ] Can I explain why the insertion flag must be checked inside the after branch?
+- [ ] Can I derive Insert Interval independently, including empty input and a pending final insertion?
 - [ ] Can I account for sorting, traversal and output space separately?
 - [ ] After the remaining exercises, can I justify end-time sorting, greedy selection and two-pointer intersection?
