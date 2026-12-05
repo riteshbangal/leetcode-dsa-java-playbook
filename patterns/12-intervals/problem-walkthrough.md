@@ -160,3 +160,54 @@ function insert(intervals, newInterval):
 **Complexity:** `O(n)` time, `O(1)` working space excluding result storage, and `O(n)` total extra space. The input is already sorted, so one linear scan suffices, and the result list and returned array can each hold up to n + 1 intervals.
 
 **Strong articulation:** “I reuse the sorted input and classify each interval as before, overlapping, or after the new range. I preserve disjoint intervals and expand overlapping boundaries. A Boolean flag ensures I insert the merged range exactly once, including when it remains pending after traversal.”
+
+## 4. Non-overlapping Intervals
+
+**Problem:** Given an array of intervals with positive duration, return the minimum number of intervals to remove so that the remaining intervals are mutually non-overlapping. Touching intervals do not overlap, and interval boundaries cannot be modified. See [LeetCode 435](https://leetcode.com/problems/non-overlapping-intervals/).
+
+Example:
+
+```text
+intervals = [[1,2], [2,3], [3,4], [1,3]]
+answer = 1
+
+intervals = [[1,2], [1,2], [1,2]]
+answer = 2
+
+intervals = [[1,2], [2,3]]
+answer = 0
+
+intervals = [[1,10], [2,3], [4,5], [6,7]]
+answer = 1
+```
+
+Minimizing removals is equivalent to maximizing the number of compatible intervals retained. Sort by end time and retain the earliest-ending compatible interval. If the next start is less than the last retained end, discard the next interval and increment the count; otherwise retain it. Choosing the earliest end leaves at least as many future opportunities as any alternative: replacing the first interval of an optimal remaining schedule with the earliest-ending compatible choice preserves all later selections. Sorting by start beforehand is unnecessary.
+
+**Invariant:** Before each iteration, the retained intervals form a maximum-cardinality non-overlapping selection of the processed prefix, `currInterval` is the last retained interval with the earliest possible final end among such selections, and `count` records the number of discarded intervals.
+
+**Pseudocode:**
+
+```text
+function eraseOverlapIntervals(intervals):
+    if length(intervals) < 2:
+        return 0
+
+    sort intervals by end ascending
+    count = 0
+    currInterval = intervals[0]
+
+    for i from 1 to length(intervals) - 1:
+        nextInterval = intervals[i]
+        if nextInterval.start < currInterval.end:
+            count++
+        else:
+            currInterval = nextInterval
+
+    return count
+```
+
+**Java implementation:** [NonOverlappingIntervals.java](NonOverlappingIntervals.java).
+
+**Complexity:** `O(n log n)` time and `O(n)` auxiliary space (worst case). Sorting dominates the linear scan and Java comparator-based sorting can require linear workspace; the greedy traversal uses constant working space.
+
+**Strong articulation:** “I minimize removals by maximizing the number of compatible intervals retained. I sort by end time and keep the earliest-ending compatible interval because it leaves at least as many future choices as any alternative. I count conflicting intervals as removals and retain the current interval unchanged.”
