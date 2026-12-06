@@ -4,7 +4,7 @@ Intervals is a strategy for reasoning about relationships between ranges rather 
 
 For problem definitions, examples, invariants and complete pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-**Chapter status:** In progress. Merge Intervals (56) and Meeting Rooms (252) were independently implemented after guided conceptual learning. Insert Interval (57) was implemented with guided reasoning. Non-overlapping Intervals (435) was solved in pseudocode with guided greedy reasoning; Java implementation was intentionally skipped by the learner and is provided as reference. Independent revision and the remaining variations are pending.
+**Chapter status:** Core complete (5 of 5 agreed core problems). Merge Intervals (56) and Meeting Rooms (252) were independently implemented after guided conceptual learning. Insert Interval (57) was implemented with guided reasoning. Non-overlapping Intervals (435) was solved in pseudocode with guided greedy reasoning; Java implementation was intentionally skipped by the learner and is provided as reference. Interval List Intersections (986) was solved in pseudocode with guided reasoning; Java is provided as reference. Independent revision remains pending. Minimum Number of Arrows (452) and basic sweep-line/event-counting exercises (such as Meeting Rooms II) are deferred to supplementary practice; sweep line has not yet been studied.
 
 ## 1. Core Mental Model
 
@@ -95,7 +95,7 @@ Touching closed intervals share a point; back-to-back meetings usually do not co
 | Keep as many compatible intervals as possible | End ordering + greedy selection | Which choice preserves future opportunities? |
 | Find common ranges in two sorted, disjoint lists | Two pointers | Which range can be safely retired? |
 
-Merging, conflict detection, insertion and greedy interval removal have been covered. The remaining rows are recognition cues for upcoming exercises, not completed algorithms.
+Merging, conflict detection, insertion, greedy interval removal and two-list intersection have been covered. Supplementary sweep-line/event-counting practice is deferred.
 
 ## 3. Variation Map
 
@@ -105,8 +105,9 @@ Merging, conflict detection, insertion and greedy interval removal have been cov
 | Conflict detection | Can all meetings be attended? | Start ordering + overlap detection | [Meeting Rooms (252)](problem-walkthrough.md#2-meeting-rooms) | Independently implemented after guided reasoning |
 | Insert range | Input is already sorted and disjoint | Linear traversal | [Insert Interval (57)](problem-walkthrough.md#3-insert-interval) | Guided implementation; independent revision pending |
 | Remove overlaps | Minimize removals / maximize compatible intervals | Greedy + end ordering | [Non-overlapping Intervals (435)](problem-walkthrough.md#4-non-overlapping-intervals) | Correct pseudocode with guided reasoning; reference Java |
-| Intersect lists | Two sorted, internally disjoint lists | Two pointers | Interval List Intersections (986) | Next |
-| Cover intervals | Minimize points needed to hit ranges | Greedy interval boundaries | Minimum Number of Arrows (452) | Optional |
+| Intersect lists | Two sorted, internally disjoint lists | Two pointers | [Interval List Intersections (986)](problem-walkthrough.md#5-interval-list-intersections) | Correct pseudocode with guided reasoning; reference Java |
+| Cover intervals | Minimize points needed to hit ranges | Greedy interval boundaries | Minimum Number of Arrows (452) | Optional; deferred |
+| Concurrent intervals | Maximum simultaneous active ranges | Sweep line / event counting | Meeting Rooms II (253) | Deferred; not yet studied |
 
 ## 4. Common Invariant
 
@@ -145,6 +146,15 @@ For Non-overlapping Intervals:
 | `currInterval` | Last retained interval, with the earliest possible final end among maximum-cardinality compatible selections of the processed prefix. |
 | `count` | Number of discarded intervals in the processed prefix. |
 
+For Interval List Intersections:
+
+| State | Invariant |
+| --- | --- |
+| `first`, `second` | Point to the earliest intervals not yet retired from their respective lists. |
+| `res` | Contains all non-empty intersections involving any retired interval, with no duplicates. |
+
+Any intersection not yet recorded must involve intervals at or beyond both current pointers.
+
 ### Why sorting by start is useful
 
 After sorting, for two valid intervals in order:
@@ -180,7 +190,13 @@ Non-overlapping Intervals asks for minimum removals, which equals the total numb
 
 For example, retaining [1,10] from [[1,10],[2,3],[4,5],[6,7]] would force three removals. End ordering retains [2,3], [4,5] and [6,7], requiring only one removal. Sorting by start and always discarding the next overlapping interval is therefore unsafe. Start sorting can also support a correct alternative if an overlap triggers retention of the smaller end, rather than always discarding the next interval.
 
-Sorting by start is not a universal rule. Two-list traversal will receive its own invariant when studied.
+### Why the earlier-ending pointer advances
+
+With two sorted, internally disjoint lists, compute the common range as `start = max(a.start, b.start)` and `end = min(a.end, b.end)`. A closed-interval intersection exists exactly when `start <= end`.
+
+If A ends no later than B, every subsequent interval in B's list starts strictly after B's end (because the closed intervals within that list are disjoint), hence strictly after A's end. A cannot intersect any of them, so its pointer can advance. The symmetric argument applies when B ends earlier. When ends are equal, either pointer can advance safely. Move at least one pointer even when the current pair has no intersection.
+
+Sorting by start is not a universal rule; use the input ordering or choose the ordering that supports the required invariant.
 
 ## 5. Java Tools and Reusable Idioms
 
@@ -201,6 +217,10 @@ Sorting by start is not a universal rule. Two-list traversal will receive its ow
 | Existing interval strictly after new range | `current[0] > newInterval[1]` |
 | Conflict with last retained interval (end-sorted, positive duration) | `nextInterval[0] < currInterval[1]` |
 | Track pending insertion | `boolean toBeInserted = true;` |
+| Intersection start | `Math.max(a[0], b[0])` |
+| Intersection end | `Math.min(a[1], b[1])` |
+| Valid closed intersection | `start <= end` |
+| Record a fresh intersection | `res.add(new int[]{start, end})` |
 | Return an array | `result.toArray(new int[result.size()][])` |
 
 Avoid subtraction-based comparators such as `a[0] - b[0]`, which can overflow. Sorting and modifying interval rows can mutate the input; copy first if the contract requires preservation.
@@ -284,6 +304,30 @@ return count
 
 The current interval is the last retained interval, not necessarily the previous input interval. See [NonOverlappingIntervals.java](NonOverlappingIntervals.java).
 
+### Two sorted lists + intersection
+
+```text
+first = 0
+second = 0
+res = empty list
+
+while first < length(firstList) and second < length(secondList):
+    a = firstList[first]
+    b = secondList[second]
+    start = max(a.start, b.start)
+    end = min(a.end, b.end)
+    if start <= end:
+        append [start, end]
+    if a.end < b.end:
+        first++
+    else:
+        second++
+
+return res
+```
+
+See [IntervalListIntersections.java](IntervalListIntersections.java).
+
 ## 6. Complexity
 
 | Scenario | Time | Auxiliary working space |
@@ -295,8 +339,9 @@ The current interval is the last retained interval, not necessarily the previous
 | Sort + conflict detection (Meeting Rooms) | `O(n log n)` | `O(n)` worst-case sorting workspace; scan uses `O(1)` |
 | Insert Interval (already sorted) | `O(n)` | `O(1)` working state + `O(n)` result storage |
 | Sort by end + greedy removal (Non-overlapping Intervals) | `O(n log n)` | `O(n)` worst-case sorting workspace; scan uses `O(1)` |
+| Two sorted lists (Interval List Intersections) | `O(n + m)` | `O(1)` working state + `O(r)` result storage |
 
-Here `n` is the number of input intervals and `r` is the number of returned intervals. The result list and final returned array each use `O(r)` references, with `r <= n` for Merge Intervals and `r <= n + 1` for Insert Interval. The merging scan uses constant working state apart from result storage. Overall worst-case space is `O(n)`.
+Here `n` is the number of input intervals and `r` is the number of returned intervals. The result list and final returned array each use `O(r)` references, with `r <= n` for Merge Intervals and `r <= n + 1` for Insert Interval. The merging scan uses constant working state apart from result storage. For the single-list problems, overall worst-case space is `O(n)`. For intersection, `n` and `m` are the list lengths and `r` is the number of returned intersections, at most `n + m - 1` when both lists are nonempty (zero if either is empty). Overall worst-case space for intersection is `O(n + m)`.
 
 ### Complexity Memory Rules
 
@@ -328,6 +373,9 @@ Here `n` is the number of input intervals and `r` is the number of returned inte
 | Sorting by start and always discarding the next overlap in LC 435 | Sort by end and retain the earlier-ending compatible interval. |
 | Sorting twice before greedy removal | End ordering alone suffices; ties require no special start ordering. |
 | Advancing the retained interval when discarding a conflict | Keep the last retained interval unchanged when incrementing the removal count. |
+| Using union boundaries for intersection | Take the maximum start and minimum end; add only when start <= end. |
+| Moving both pointers after every intersection | Advance the earlier-ending interval; the later-ending interval may still intersect future intervals. |
+| Moving pointers only when an intersection exists | Advance a pointer on every iteration to guarantee progress. |
 | Ignoring sorting or result storage in complexity | Analyze all stages and distinguish working space from output. |
 
 ## 8. Revision Checklist
@@ -352,4 +400,8 @@ Here `n` is the number of input intervals and `r` is the number of returned inte
 - [ ] Can I justify earliest-end selection with an exchange argument?
 - [ ] Can I explain why start ordering with unconditional removal of the next overlap can fail?
 - [ ] Can I distinguish the last retained interval from the previous input interval?
-- [ ] After the remaining exercise, can I justify two-pointer intersection?
+- [ ] Can I derive intersection boundaries and the single valid-intersection condition, including touching points?
+- [ ] Can I prove why the earlier-ending interval cannot intersect any later interval in the opposite list?
+- [ ] Can I derive the two-list traversal independently, including empty inputs, disjoint pairs and equal ends?
+- [ ] Can I distinguish `O(n + m)` traversal time, constant working state and `O(r)` result storage?
+- [ ] During supplementary practice, can I solve Minimum Number of Arrows and learn basic sweep-line/event counting?

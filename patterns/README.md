@@ -6,19 +6,19 @@ The single place to track pattern coverage, learning status, revision needs and 
 
 | Scope | Core complete | Remaining | Coverage |
 | --- | ---: | ---: | --- |
-| Mandatory patterns | 10 / 15 | 5 | **67%** |
+| Mandatory patterns | 11 / 15 | 4 | **73%** |
 | Recommended patterns | 1 / 4 | 3 | **25%** |
 | Optional patterns | 0 / 4 | 4 | **0%** |
-| All numbered patterns | 11 / 23 | 12 | **48%** |
+| All numbered patterns | 12 / 23 | 11 | **52%** |
 
 ```text
-Mandatory  [█████████████░░░░░░░]  67%
-Overall    [██████████░░░░░░░░░░]  48%
+Mandatory  [███████████████░░░░░]  73%
+Overall    [██████████░░░░░░░░░░]  52%
 ```
 
-> **Current chapter:** 12 — Intervals & Sweep Line. Merge Intervals has been independently implemented after guided reasoning; the remaining interval techniques are in progress.
+> **Most recently completed:** 12 — Intervals (five core problems). Independent revision, optional Minimum Number of Arrows and supplementary sweep-line practice remain pending.
 >
-> **Next:** 13 — Greedy, then Binary Search on Answer and a Recursion Fundamentals deep dive before Graph DFS/BFS.
+> **Next in the repository roadmap:** 13 — Greedy, then Binary Search on Answer and a Recursion Fundamentals deep dive before Graph DFS/BFS.
 
 Coverage counts chapters with preliminary/core completion, not mastery or the percentage of all possible DSA topics. In-progress and reference-only chapters are excluded. Recursion is an unnumbered foundation and is excluded from the denominator. Percentages are rounded.
 
@@ -37,7 +37,7 @@ Coverage counts chapters with preliminary/core completion, not mastery or the pe
 | 09 | Heap / Priority Queue | Mandatory | Core complete; revision pending | [Chapter](09-heap-priority-queue/) |
 | 10 | Tree DFS and BFS | Mandatory | Core complete; revision pending | [Chapter](10-tree-dfs-bfs/) |
 | 11 | Binary Search Tree | Mandatory | Core complete; revision pending | [Chapter](11-binary-search-tree/) |
-| 12 | Intervals & Sweep Line | Mandatory | In progress | [Chapter](12-intervals/) |
+| 12 | Intervals & Sweep Line | Mandatory | Core intervals complete; revision and sweep line pending | [Chapter](12-intervals/) |
 | 13 | Greedy | Mandatory | Next | [Roadmap](../ROADMAP.md) |
 | 14 | Binary Search on Answer | Recommended | Planned | [Roadmap](../ROADMAP.md) |
 | — | Recursion Fundamentals | Foundational | Planned before Graph DFS/BFS | [Roadmap](../ROADMAP.md) |
@@ -116,7 +116,7 @@ Complete the core API/invariant and complexity assessment independently before m
 | 09 — Heap / Priority Queue | Find Median from Data Stream (advanced) |
 | 10 — Tree DFS and BFS | Independent revision and recursive execution |
 | 11 — Binary Search Tree | Delete Node in a BST |
-| 12 — Intervals & Sweep Line | Finish the chapter before counting it as complete |
+| 12 — Intervals & Sweep Line | Independent revision of five core problems; optional Minimum Number of Arrows and supplementary sweep-line/event-counting practice deferred |
 
 ## Chapter conventions
 

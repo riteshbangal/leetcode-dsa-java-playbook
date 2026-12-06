@@ -211,3 +211,63 @@ function eraseOverlapIntervals(intervals):
 **Complexity:** `O(n log n)` time and `O(n)` auxiliary space (worst case). Sorting dominates the linear scan and Java comparator-based sorting can require linear workspace; the greedy traversal uses constant working space.
 
 **Strong articulation:** “I minimize removals by maximizing the number of compatible intervals retained. I sort by end time and keep the earliest-ending compatible interval because it leaves at least as many future choices as any alternative. I count conflicting intervals as removals and retain the current interval unchanged.”
+
+## 5. Interval List Intersections
+
+**Problem:** Given two lists of closed intervals, each sorted by start and mutually disjoint within itself, return all common ranges between the two lists. A shared endpoint is a valid single-point intersection. Either list may be empty. See [LeetCode 986](https://leetcode.com/problems/interval-list-intersections/).
+
+Example:
+
+```text
+firstList  = [[1,5], [8,12]]
+secondList = [[3,9]]
+answer = [[3,5], [8,9]]
+
+firstList  = [[1,3]]
+secondList = [[3,5]]
+answer = [[3,3]]
+
+firstList  = [[1,3]]
+secondList = [[5,8]]
+answer = []
+
+firstList  = []
+secondList = [[3,9]]
+answer = []
+```
+
+Use one forward pointer per list. The intersection boundaries are the maximum start and minimum end; add the range only when the start is at most the end. Advance the earlier-ending interval, regardless of whether the pair intersects. Every later interval in the opposite list starts strictly after its current interval's end, so the earlier-ending interval cannot intersect any of them. When ends are equal, either pointer can advance. Unlike merging, intersection keeps only the common range.
+
+**Invariant:** Before each iteration, the result contains all intersections involving retired intervals, without duplicates. Any undiscovered intersection must involve intervals at or beyond the two current pointers.
+
+**Pseudocode:**
+
+```text
+function intervalIntersection(firstList, secondList):
+    first = 0
+    second = 0
+    res = empty list
+
+    while first < length(firstList) and second < length(secondList):
+        a = firstList[first]
+        b = secondList[second]
+
+        start = max(a.start, b.start)
+        end = min(a.end, b.end)
+
+        if start <= end:
+            res.add([start, end])
+
+        if a.end < b.end:
+            first++
+        else:
+            second++
+
+    return array(res)
+```
+
+**Java implementation:** [IntervalListIntersections.java](IntervalListIntersections.java).
+
+**Complexity:** `O(n + m)` time, `O(1)` working space excluding result storage and `O(n + m)` total extra space in the worst case. Each pointer advances monotonically and the result holds at most `O(n + m)` intersections.
+
+**Strong articulation:** “I use one pointer per sorted list and compute the common range using the maximum start and minimum end. I record it if the boundaries form a valid closed interval. I always advance the earlier-ending interval because it cannot intersect any subsequent interval in the opposite list.”
