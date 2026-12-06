@@ -1,162 +1,104 @@
 # Sliding Window
 
-Sliding Window maintains a meaningful contiguous range while its boundaries move. Instead of recomputing every overlapping range from scratch, it updates a small amount of state when one element enters from the right or leaves from the left.
+Sliding Window maintains a meaningful contiguous range while its boundaries move forward. Instead of recomputing every overlapping range from scratch, it updates only the state affected when an element enters from the right or leaves from the left.
 
-For the detailed problem-by-problem revision notes, see [problem-walkthrough.md](problem-walkthrough.md).
+For problem definitions, examples, invariants and complete pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-## Core Mental Model
-
-```mermaid
-flowchart TD
-    A[Move right] --> B[Add incoming element]
-    B --> C{Window valid?}
-    C -->|No| D[Remove from left]
-    D --> C
-    C -->|Yes| E[Evaluate answer]
-```
+## 1. Core Mental Model
 
 ```text
-Sliding Window
-= contiguous range [left, right]
-+ state describing that range
-+ expand/shrink rule
-+ correctly timed answer update
+Problem statement → Important clues → Choose window form
+        ↓
+Define [left, right] → Define window state → Define validity / qualification
+        ↓
+Expand right → Shrink left when required → Evaluate at the correct time
+        ↓
+Invariant → Time and space complexity
 ```
 
-## Pattern vs Form vs State vs Invariant
-
-| Concept | Meaning | Example |
+| Concept | Meaning | Sliding Window example |
 | --- | --- | --- |
-| Pattern | Reusable algorithm family | Sliding Window |
+| Pattern | Reusable strategy for overlapping contiguous ranges | Sliding Window |
+| Window | Current inclusive range | `nums[left...right]` |
 | Window form | How size is controlled | Fixed size or variable size |
-| Range | Elements currently included | `nums[left...right]` |
-| Window state | Information about the current range | `windowSum`, `zeroCount`, frequency map |
-| Validity condition | Rule the current range must satisfy | `zeroCount <= k` |
+| Window state | Information summarizing the current range | `windowSum`, `zeroCount`, frequency map |
+| Condition | When the window is valid, invalid or qualifying | `zeroCount <= k`, `sum >= target` |
 | Result state | Best answer processed so far | `maxLength`, `minLength`, `maxSum` |
-| Invariant | What is guaranteed at a precise checkpoint | State exactly describes `[left, right]` |
+| Invariant | What remains true at a precise checkpoint | State exactly describes `[left, right]` |
 
-A state definition should normally begin with:
-
-```text
-X equals ...
-```
-
-An invariant should normally begin with:
-
-```text
-After expansion and any required shrinking ...
-```
-
-## Recognition Clues
-
-Sliding Window is a strong candidate when the problem contains several of these clues:
-
-- A contiguous subarray or substring.
-- Overlapping candidate ranges.
-- A fixed length such as exactly `k`.
-- A longest or shortest range satisfying a condition.
-- A range aggregate such as sum, count, distinct values, or frequencies.
-- Both boundaries can move only forward.
-
-`subarray` or `substring` alone does not prove Sliding Window. The condition must support incremental updates when elements enter and leave.
-
-## Window Size Formula
-
-For the inclusive range `[left, right]`:
+For inclusive boundaries:
 
 ```text
 window size = right - left + 1
 ```
 
-`left` and `right` are indices. `nums[left]` and `nums[right]` are the boundary values.
-
-## Two Main Forms
-
-### 1. Fixed-size window
-
-Use this when every candidate must contain exactly `k` elements.
+## 2. Pattern Recognition Map
 
 ```text
-for every right:
-    add incoming element to state
-
-    if size > k:
-        remove outgoing element from state
-        left++
-
-    if size == k:
-        evaluate answer
+                         SLIDING WINDOW
+                               |
+              +----------------+----------------+
+              |                                 |
+          FIXED SIZE                       VARIABLE SIZE
+        exactly k items                   size depends on
+              |                             a condition
+      +-------+-------+               +---------+---------+
+      |               |               |                   |
+  aggregate        frequency       LONGEST VALID      MINIMUM QUALIFYING
+  sum/count        comparison          |                   |
+      |               |          shrink while          record while
+ max sum/avg      permutation       invalid              valid
+ max vowels           |               |                   |
+                                    no repeat         sum >= target
+                                    at most k         positive values
+                                    at most 2 types
 ```
 
-Examples:
+### Fast Decision Rules
 
-- Maximum sum of size `k`.
-- Maximum average of size `k`.
-- Maximum vowels in a substring of length `k`.
-- Permutation in String, where the required size is `s1.length()`.
-
-### 2. Variable-size window
-
-Use this when the size depends on validity or qualification.
-
-#### Longest valid window
-
-```text
-for every right:
-    add incoming element
-
-    while window is invalid:
-        remove outgoing element
-        left++
-
-    update maximum length
-```
-
-Examples: no repeated characters, at most `k` zeroes, at most two distinct values.
-
-#### Minimum qualifying window
-
-```text
-for every right:
-    add incoming element
-
-    while window qualifies:
-        update minimum length
-        remove outgoing element
-        left++
-```
-
-Example: minimum subarray sum at least `target` when all numbers are positive.
-
-## Answer Timing
-
-| Objective | Shrink while | Evaluate |
+| Recognition clue | Window form | Core rule |
 | --- | --- | --- |
-| Fixed size | `size > k` | When `size == k` |
-| Longest valid | Window is invalid | After validity is restored |
-| Minimum qualifying | Window is valid | Before each shrink |
+| Exactly `k` consecutive elements | Fixed | Expand, remove one when size exceeds `k`, evaluate at size `k` |
+| Fixed-length substring with matching counts | Fixed + frequencies | Maintain exact counts for the current size-`k` window |
+| Longest range satisfying “at most” / “without” | Variable, longest valid | Shrink while invalid; evaluate after validity is restored |
+| Minimum range satisfying “at least” | Variable, minimum qualifying | While valid, record answer first, then shrink |
+| Sum-based variable window with positive values | Variable | Positivity makes expansion/shrinking monotonic |
+| Need membership only inside the window | Set | Add incoming; remove outgoing |
+| Need multiplicity / number of distinct values | Frequency map | Increment incoming; decrement outgoing; remove zero-count keys |
 
-Answer timing is part of the algorithm. A temporary oversized or invalid window must not update a longest-valid answer.
+`subarray` or `substring` alone does not prove Sliding Window. The condition must support incremental updates as elements enter and leave.
 
-## Common Window States
+## 3. Variation Map
 
-| Requirement | Useful state |
+| Variation | Recognition clue | Window state / key logic | Problem |
+| --- | --- | --- | --- |
+| Fixed aggregate | Exactly `k`, maximum sum | Running sum; evaluate at size `k` | [Maximum Sum Subarray of Size K](problem-walkthrough.md#1-maximum-sum-subarray-of-size-k) |
+| Fixed derived metric | Exactly `k`, maximum average | Running sum; divide final best sum by `k` | [Maximum Average Subarray I](problem-walkthrough.md#2-maximum-average-subarray-i) |
+| Fixed count | Exactly `k`, maximum vowels | Vowel count; add incoming and remove outgoing contribution | [Maximum Number of Vowels](problem-walkthrough.md#3-maximum-number-of-vowels-in-a-substring-of-given-length) |
+| Minimum qualifying window | Minimum length, sum at least target, positive values | Running sum; record and shrink while qualifying | [Minimum Size Subarray Sum](problem-walkthrough.md#4-minimum-size-subarray-sum) |
+| Longest valid membership window | Longest substring, no duplicates | Set of current characters; shrink until incoming duplicate is removed | [Longest Substring Without Repeating Characters](problem-walkthrough.md#5-longest-substring-without-repeating-characters) |
+| Longest budget window | At most `k` zeroes | `zeroCount`; shrink while `zeroCount > k` | [Max Consecutive Ones III](problem-walkthrough.md#6-max-consecutive-ones-iii) |
+| Longest bounded-distinct window | At most two distinct values | Frequency map; shrink while map size exceeds two | [Fruit Into Baskets](problem-walkthrough.md#7-fruit-into-baskets) |
+| Fixed frequency match | Permutation/anagram substring | Target frequencies + current-window frequencies | [Permutation in String](problem-walkthrough.md#8-permutation-in-string) |
+
+## 4. Common Invariant
+
+> After expansion and any required shrinking, the maintained state must exactly describe the current window `[left, right]`.
+
+| Variation | Invariant / checkpoint |
 | --- | --- |
-| Sum or average | Running sum |
-| At most `k` zeroes | Zero count |
-| No repeated characters | `HashSet<Character>` |
-| At most two distinct values | Frequency map |
-| Exact character multiset | Target and window frequency maps or arrays |
+| Fixed-size aggregate | At evaluation, `[left, right]` has exactly `k` elements and the state equals their aggregate. |
+| Longest valid window | After the shrinking loop, `[left, right]` is valid; the maintained state exactly describes it. |
+| Minimum qualifying window | Before each shrinking step, `[left, right]` qualifies and its length is safe to evaluate. |
+| Membership set | The set contains exactly the values/characters currently represented by the window. |
+| Frequency map | The map contains exact frequencies for the current window; zero-count keys are absent. |
+| Result state | The saved result is the best valid answer evaluated so far. |
 
-Use a set for membership only. Use a map or frequency array when counts matter.
-
-## State Update Rule
-
-Every state must change symmetrically:
+### State must change symmetrically
 
 ```text
-Incoming element enters  → add its contribution
-Outgoing element leaves  → remove its contribution
+incoming element enters  → add its contribution
+outgoing element leaves  → remove its contribution
 ```
 
 For a sum:
@@ -166,143 +108,159 @@ windowSum += nums[right];
 windowSum -= nums[left];
 ```
 
-For a count:
+For a zero count:
 
 ```java
-if (nums[right] == 0) {
-    zeroCount++;
-}
+if (nums[right] == 0) zeroCount++;
+if (nums[left] == 0) zeroCount--;
+```
 
-if (nums[left] == 0) {
-    zeroCount--;
+Moving `left` without updating the corresponding state breaks the invariant.
+
+### Answer timing
+
+| Objective | Shrink while | Evaluate |
+| --- | --- | --- |
+| Fixed size | `size > k` | When `size == k` |
+| Longest valid | Window is invalid | After validity is restored |
+| Minimum qualifying | Window qualifies | Before each shrink |
+
+## 5. Java Tools and Reusable Idioms
+
+### Fixed-size window
+
+```java
+int left = 0;
+int state = 0;
+
+for (int right = 0; right < nums.length; right++) {
+    state += contribution(nums[right]);
+
+    if (right - left + 1 > k) {
+        state -= contribution(nums[left]);
+        left++;
+    }
+
+    if (right - left + 1 == k) {
+        updateAnswer(state);
+    }
 }
 ```
 
-Moving `left` without updating the state breaks the connection between the range and its summary.
+### Variable-size longest valid window
 
-## Core Invariants
+```java
+int left = 0;
 
-### Running aggregate
+for (int right = 0; right < nums.length; right++) {
+    addIncoming(nums[right]);
 
-> After every expansion and removal, the state equals the aggregate of exactly the elements inside `[left, right]`.
+    while (windowIsInvalid()) {
+        removeOutgoing(nums[left]);
+        left++;
+    }
 
-### Longest valid window
+    maxLength = Math.max(maxLength, right - left + 1);
+}
+```
 
-> After the shrinking loop, `[left, right]` is valid, and `maxLength` is the largest valid length evaluated so far.
+### Variable-size minimum qualifying window
 
-### Minimum qualifying window
+```java
+int left = 0;
 
-> Before each shrinking step, `[left, right]` qualifies; every recorded length is therefore valid. When the loop ends, the current window no longer qualifies, while `minLength` preserves the best earlier valid length.
+for (int right = 0; right < nums.length; right++) {
+    addIncoming(nums[right]);
 
-### Frequency map
+    while (windowQualifies()) {
+        minLength = Math.min(minLength, right - left + 1);
+        removeOutgoing(nums[left]);
+        left++;
+    }
+}
+```
 
-> The map contains exactly the frequencies of values currently inside `[left, right]`; keys with frequency zero are removed.
+### Common Java idioms
 
-## Why Positive Numbers Matter for Sum Windows
+| Purpose | Java idiom |
+| --- | --- |
+| Array length | `nums.length` |
+| String length / indexing | `s.length()`, `s.charAt(i)` |
+| Window size | `right - left + 1` |
+| Best maximum / minimum | `Math.max(a, b)`, `Math.min(a, b)` |
+| Membership | `set.contains(value)` |
+| Frequency increment | `map.put(x, map.getOrDefault(x, 0) + 1)` |
+| Remove zero-count key | `if (map.get(x) == 0) map.remove(x)` |
+| Compare frequency maps | `target.equals(window)` |
+| Vowel check | `"aeiou".indexOf(c) >= 0` |
+| Safe maximum-sum initialization | `Integer.MIN_VALUE` |
+| Safe minimum-length sentinel | `Integer.MAX_VALUE` |
+| Correct average conversion | `(double) maxSum / k` |
 
-For Minimum Size Subarray Sum, all values are positive:
+Use a set when existence is enough. Use a map or frequency array when counts matter.
+
+## 6. Complexity
+
+If `right` moves forward at most `n` times and `left` also moves forward at most `n` times, the total pointer movement is linear even when a `while` loop is nested inside the outer loop.
 
 ```text
-move right → sum cannot decrease
-move left  → sum cannot increase
-```
-
-This monotonic behavior makes the greedy shrinking rule safe. Negative values can make expansion decrease the sum or shrinking increase it, so the same window rule is not generally valid.
-
-## Java Tools
-
-```java
-s.charAt(index)
-s.length()
-nums.length
-Math.max(a, b)
-Math.min(a, b)
-set.contains(value)
-map.getOrDefault(key, 0)
-map.size()
-map.equals(otherMap)
-```
-
-For a `char`, a concise vowel helper is:
-
-```java
-return "aeiou".indexOf(c) >= 0;
-```
-
-`String.contains` accepts a `CharSequence`, not a primitive `char`. An array also has no general-purpose `contains` method.
-
-## Complexity Memory Rule
-
-Nested loops do not automatically mean `O(n²)`. If `right` moves forward at most `n` times and `left` also moves forward at most `n` times:
-
-```text
+right moves at most n times
+left moves at most n times
 total pointer movements <= 2n
 Time: O(n)
 ```
 
-Space depends on the state:
+| Scenario | Time | Auxiliary working space |
+| --- | --- | --- |
+| Fixed window with numeric state | `O(n)` | `O(1)` |
+| Variable window with numeric counters | `O(n)` | `O(1)` |
+| Membership set that can grow with the window | Expected `O(n)` | `O(d)` |
+| Frequency map with unrestricted distinct values | Expected `O(n)` | `O(d)` |
+| Fruit Into Baskets | Expected `O(n)` | `O(1)` because the valid window holds at most two types |
+| Fixed alphabet frequency arrays | `O(n)` | `O(1)` |
 
-- Only numeric counters: `O(1)`.
-- Set or map whose size can grow with the input: `O(n)`.
-- Map restricted to at most two fruit types: `O(1)`.
-- Fixed alphabet arrays: `O(1)` for a constant alphabet.
+`d` is the maximum number of distinct values stored in the window state.
 
-## Implemented Problems
+### Complexity Memory Rules
 
-| Problem | Form | Main state | Java |
-| --- | --- | --- | --- |
-| Maximum Sum Subarray of Size K | Fixed | Running sum | [MaxSumSubarrayOfSizeK.java](MaxSumSubarrayOfSizeK.java) |
-| Maximum Average Subarray I | Fixed | Running sum | [MaximumAverageSubarray.java](MaximumAverageSubarray.java) |
-| Maximum Number of Vowels | Fixed | Vowel count | [MaximumNumberOfVowels.java](MaximumNumberOfVowels.java) |
-| Minimum Size Subarray Sum | Variable, minimum | Running sum | [MinimumSizeSubarraySum.java](MinimumSizeSubarraySum.java) |
-| Longest Substring Without Repeating Characters | Variable, longest | Character set | [LongestSubstringWithoutRepeatingCharacters.java](LongestSubstringWithoutRepeatingCharacters.java) |
-| Max Consecutive Ones III | Variable, longest | Zero count | [MaxConsecutiveOnesIII.java](MaxConsecutiveOnesIII.java) |
-| Fruit Into Baskets | Variable, longest | Frequency map | [FruitIntoBaskets.java](FruitIntoBaskets.java) |
-| Permutation in String | Fixed | Two frequency maps | [PermutationInString.java](PermutationInString.java) |
+- Nested loops do not automatically mean `O(n²)`; count total pointer movement.
+- Two sequential passes are `O(n)`, not `O(n²)`.
+- A fixed number of counters is `O(1)` space.
+- A set or map that can grow with input size is `O(n)` in the worst case.
+- A constant-size alphabet array is `O(1)` space.
+- Separate required output space from auxiliary working space.
 
-## Common Mistakes
+## 7. Common Mistakes
 
-- Treating pointer values as indices: `left = nums[left]` is not the same as `left`.
-- Forgetting `+1` in the inclusive size formula.
-- Shrinking at `size == k` instead of evaluating that valid window.
-- Shrinking at `count >= k` when the rule allows at most `k`; invalidity begins at `count > k`.
-- Using `if` when several left elements may need to leave; use `while` for repeated shrinking.
-- Updating a longest answer before validity is restored.
-- Updating a minimum answer after destroying the last qualifying window.
-- Incrementing `left` only when the outgoing value affects a count; `left` moves on every shrinking iteration.
-- Removing a frequency-map key before its count reaches zero.
-- Mutating the target-frequency map while sliding the window.
-- Initializing a maximum sum to `0` when every valid window may be negative.
-- Initializing a minimum length to `0`, which already looks optimal.
-- Writing `(double) (maxSum / k)`; integer division has already occurred.
-- Calling one extra variable `O(n)` space; a fixed number of variables is `O(1)`.
+| Mistake | Correct approach |
+| --- | --- |
+| Forgetting `+1` in window size | Use `right - left + 1` for inclusive boundaries. |
+| Treating `left` / `right` as values instead of indices | Access boundary values with `nums[left]` / `nums[right]`. |
+| Recomputing the whole window every time | Reuse state by adding incoming and removing outgoing contributions. |
+| Shrinking a fixed window at `size == k` | Evaluate at size `k`; shrink only when size becomes greater than `k`. |
+| Using `if` when several elements may need to leave | Use `while` when validity may require repeated shrinking. |
+| Moving `left` without updating state | Remove the outgoing element's contribution before incrementing `left`. |
+| Updating a longest answer while the window is invalid | Shrink until valid, then evaluate. |
+| Updating a minimum answer after shrinking | Record every qualifying length before removing the left element. |
+| Using `>= k` when “at most `k`” is allowed | Invalidity starts at `> k`. |
+| Removing a map key before its frequency reaches zero | Decrement first; remove only at zero. |
+| Mutating the target-frequency map | Keep target state fixed; mutate only the window state. |
+| Initializing maximum sum to `0` with possible negative values | Use `Integer.MIN_VALUE` or the first valid window. |
+| Initializing minimum length to `0` | Use a sentinel such as `Integer.MAX_VALUE`. |
+| Casting after integer division | Use `(double) maxSum / k`. |
+| Applying positive-sum shrinking logic when negatives are allowed | The monotonic argument no longer holds in general. |
 
-## Fast Decision Map
+## 8. Revision Checklist
 
-```mermaid
-flowchart TD
-    A[Contiguous range] --> B{Exact size?}
-    B -->|Yes| C[Fixed window]
-    B -->|No| D{Goal?}
-    D -->|Longest valid| E[Shrink while invalid]
-    D -->|Minimum qualifying| F[Record and shrink while valid]
-```
-
-## Interview Articulation Template
-
-> Because the problem asks for a contiguous range with **[fixed size / a validity condition]**, I use **[fixed / variable] Sliding Window**. I maintain **[state]**, which equals **[precise meaning]** for `[left, right]`. For every `right`, I add the incoming element. I shrink when **[exact condition]** by **[state removal]** and incrementing `left`. I update **[answer]** **[evaluation timing]**. Each element enters and leaves at most once, so the time complexity is `O(n)`, with **[space]** auxiliary space.
-
-## Revision Checklist
-
-- Can I identify the exact clues instead of saying only "subarray"?
-- Can I distinguish pattern, form, state, condition, result, and invariant?
-- Can I define `left` and `right` as indices?
-- Can I state what enters and what leaves?
-- Can I write the exact shrinking inequality?
-- Can I explain why answer timing is correct?
-- Can I justify `O(n)` even when the code contains nested loops?
-- Can I explain the required data structure from the information the window must remember?
-
-## Terminology Note
-
-`i-th` means "the item at position `i`." The hyphen is English notation; it is not subtraction or Java syntax.
+- [ ] Can I identify why the problem needs a contiguous window rather than just noticing the word “subarray” or “substring”?
+- [ ] Can I distinguish fixed-size, longest-valid and minimum-qualifying windows?
+- [ ] Can I define `left`, `right` and the inclusive window-size formula?
+- [ ] Can I state exactly what the window state represents?
+- [ ] Can I describe what happens when an element enters and when one leaves?
+- [ ] Can I write the exact invalid / qualifying condition, including `>`, `>=` or `==`?
+- [ ] Can I explain why answer timing is correct?
+- [ ] Can I state the invariant at the correct checkpoint?
+- [ ] Can I justify `O(n)` despite a nested shrinking loop?
+- [ ] Can I choose between a counter, set, frequency map or fixed array from the information the window must remember?
+- [ ] Can I derive the pseudocode independently?
+- [ ] Can I explain the approach in one or two concise interview sentences?
