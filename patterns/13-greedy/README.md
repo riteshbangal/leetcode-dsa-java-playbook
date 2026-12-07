@@ -4,7 +4,7 @@ Greedy is a decision-making strategy that commits to a safe local choice at each
 
 See [Problem Walkthrough](problem-walkthrough.md) for discussed problems, examples, pseudocode and complexity.
 
-**Chapter status:** In progress. Greedy fundamentals and the Coin Change counterexample are documented. Core problem practice remains pending.
+**Chapter status:** In progress. Greedy fundamentals and the Coin Change counterexample are documented. Assign Cookies is covered through guided reasoning with reference pseudocode and Java (1 of 5 mandatory problems). Independent implementation is pending.
 
 ## 1. Core Mental Model
 
@@ -69,7 +69,7 @@ See [Foundation — When Greedy Fails](problem-walkthrough.md#0-foundation--when
 
 | Problem | Difficulty | Variation | Priority | Status |
 | --- | --- | --- | --- | --- |
-| [Assign Cookies (455)](https://leetcode.com/problems/assign-cookies/) | Easy | Resource allocation | Mandatory | Pending independent practice |
+| [Assign Cookies (455)](problem-walkthrough.md#1-assign-cookies) | Easy | Resource allocation | Mandatory | Guided reasoning; [reference Java](AssignCookies.java) |
 | [Best Time to Buy and Sell Stock II (122)](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/) | Medium | Local gains | Mandatory | Planned |
 | [Jump Game (55)](https://leetcode.com/problems/jump-game/) | Medium | Reachability | Mandatory | Planned |
 | [Jump Game II (45)](https://leetcode.com/problems/jump-game-ii/) | Medium | Minimum steps | Mandatory | Planned |
