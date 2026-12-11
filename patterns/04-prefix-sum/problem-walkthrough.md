@@ -1,124 +1,66 @@
 # Prefix Sum — Problem Walkthrough
 
-Use this file for revision after attempting the problems independently.
+For each problem, define exactly what the prefix represents, derive the relationship between boundaries, and decide whether to retain a full prefix array, a running total, frequencies, or earliest indices.
 
-```text
-Recognition clues
-    -> prefix meaning
-    -> mathematical relationship
-    -> required stored state
-    -> initialization and update order
-    -> invariant
-    -> correctness
-    -> complexity
-    -> interview articulation
-```
-
-## Implemented Files
-
-- [NumArray.java](./NumArray.java)
-- [FindPivotIndex.java](./FindPivotIndex.java)
-- [SubarraySumEqualsK.java](./SubarraySumEqualsK.java)
-- [SubarraySumEqualsKPrefixArray.java](./SubarraySumEqualsKPrefixArray.java)
-- [ContiguousArray.java](./ContiguousArray.java)
-- [SubarraySumsDivisibleByK.java](./SubarraySumsDivisibleByK.java)
-
----
+Indices start at `0`. Prefix arrays use the leading-zero convention; hash operations are assumed to take expected `O(1)` time. Pseudocode follows the repository Java implementations unless an alternative is explicitly identified.
 
 ## 1. Range Sum Query — Immutable (LeetCode 303)
 
-### Problem
-
-Given an integer array that will not change, construct an object that can answer many queries of the form:
-
-```text
-sumRange(left, right)
-```
-
-Each query returns the sum of all elements from index `left` through index `right`, inclusive.
+**Problem:** Given an immutable integer array `nums`, construct an object that supports repeated inclusive range-sum queries `sumRange(left, right)`.
 
 Example:
 
 ```text
 nums = [-2, 0, 3, -5, 2, -1]
-
 sumRange(0, 2) = 1
 sumRange(2, 5) = -1
 sumRange(0, 5) = -3
 ```
 
-### Recognition
-
-The strong clues are **immutable array**, **range sum**, and **many queries**. A brute-force query repeatedly adds values that earlier queries may already have added.
-
-For `q` queries, direct summation can cost `O(nq)` in the worst case. Prefix preprocessing pays `O(n)` once and makes every query `O(1)`.
-
-### Prefix definition
-
-Use the leading-zero convention:
-
-```text
-prefix[p] = sum of the first p elements
-          = sum of nums[0..p - 1]
-```
+Immutable array, range sums and repeated queries suggest preprocessing. Define `prefix[p]` as the sum of the first `p` elements, not the sum through array index `p`.
 
 For `nums = [2, -1, 3, 4]`:
 
-| Prefix position `p` | Elements included | `prefix[p]` |
-|---:|---|---:|
+| Prefix position | Elements included | Prefix sum |
+| ---: | --- | ---: |
 | 0 | none | 0 |
 | 1 | `nums[0]` | 2 |
 | 2 | `nums[0..1]` | 1 |
 | 3 | `nums[0..2]` | 4 |
 | 4 | `nums[0..3]` | 8 |
 
-Notice that prefix position `3` ends at array index `2`.
+To query indices 1 through 2, subtract `prefix[1]` from `prefix[3]`. The subtraction cancels everything before index 1. In general, use `prefix[right + 1] - prefix[left]`. The leading zero handles a range beginning at index 0 without a separate condition.
 
-### Deriving the query formula
+**Invariant:** After constructing `prefix[p]`, it equals the sum of exactly the first `p` elements, and all previously constructed prefix entries remain correct.
 
-Suppose `left = 1` and `right = 2`:
-
-```text
-prefix[3] = nums[0] + nums[1] + nums[2]
-prefix[1] = nums[0]
-```
-
-Subtracting removes everything before `left`:
+**Pseudocode:**
 
 ```text
-prefix[3] - prefix[1] = nums[1] + nums[2]
+class NumArray:
+    prefix
+
+    constructor(nums):
+        prefix = new array of length(nums) + 1
+        prefix[0] = 0
+
+        for i from 1 to length(nums):
+            prefix[i] = prefix[i - 1] + nums[i - 1]
+
+    function sumRange(left, right):
+        return prefix[right + 1] - prefix[left]
 ```
 
-In general:
+**Java implementation:** [NumArray.java](NumArray.java).
 
-```text
-sum(left..right) = prefix[right + 1] - prefix[left]
-```
+**Complexity:** `O(n)` preprocessing time and `O(n)` extra space. Each query costs `O(1)` time and `O(1)` additional space. For `q` queries, total time is `O(n + q)`, versus up to `O(nq)` for repeated direct summation.
 
-For `left == 0`, `prefix[left]` is `prefix[0]`, the sum of no elements. Subtracting zero leaves the complete range from the beginning.
-
-### Invariant
-
-> After iteration `i` of prefix construction, `prefix[i]` equals the sum of `nums[0..i - 1]`.
-
-### Complexity
-
-- Constructor preprocessing: `O(n)` time.
-- One `sumRange` query: `O(1)` time.
-- `q` queries including preprocessing: `O(n + q)` time.
-- Prefix array: `O(n)` auxiliary space.
-
-### Interview-ready explanation
-
-> The array is immutable and must support repeated range-sum queries, so I preprocess a leading-zero prefix array. `prefix[p]` stores the sum of the first `p` elements. For an inclusive query, `prefix[right + 1]` contains everything through `right`, while `prefix[left]` contains exactly the elements before `left`; subtracting isolates the requested range. Building costs `O(n)`, each query costs `O(1)`, and the auxiliary space is `O(n)`.
-
----
+**Strong articulation:** “I preprocess the sum of the first p elements for every boundary p, then subtract the prefix before left from the prefix through right to answer each inclusive query in constant time.”
 
 ## 2. Find Pivot Index (LeetCode 724)
 
-### Problem
+**Problem:** Return the leftmost index where the sum of elements strictly to its left equals the sum of elements strictly to its right. Return `-1` if no such index exists. An empty side has sum zero.
 
-Return the leftmost index whose sum of elements strictly to the left equals the sum of elements strictly to the right. Return `-1` if no such index exists.
+Example:
 
 ```text
 nums = [1, 7, 3, 6, 5, 6]
@@ -128,353 +70,295 @@ left of index 3:  1 + 7 + 3 = 11
 right of index 3: 5 + 6     = 11
 ```
 
-### State derivation
+| Input | Answer | Reason |
+| --- | ---: | --- |
+| `[0, 0]` | 0 | Both indices qualify; choose the leftmost |
+| `[0]` | 0 | Both sides are empty |
+| `[5]` | 0 | The pivot itself is excluded |
+| `[1, -1]` | -1 | Neither index balances |
+| `[1, 0, 1]` | 1 | Both sides sum to 1 |
 
-At pivot candidate `i`:
+### Variation A — Full prefix array (valid alternative)
+
+With the leading-zero convention, `prefix[i]` excludes the candidate pivot at index `i`, while `prefix[i + 1]` includes it. The total is `prefix[n]`.
+
+```text
+leftSum  = prefix[i]
+rightSum = prefix[n] - prefix[i + 1]
+```
+
+**Invariant:** The completed prefix array contains every boundary sum; all earlier candidate indices have been ruled out before testing index `i`.
+
+**Pseudocode:**
+
+```text
+function pivotIndex(nums):
+    n = length(nums)
+    prefix = new zero-initialized array of length n + 1
+
+    for i from 0 to n - 1:
+        prefix[i + 1] = prefix[i] + nums[i]
+
+    for i from 0 to n - 1:
+        leftSum = prefix[i]
+        rightSum = prefix[n] - prefix[i + 1]
+
+        if leftSum == rightSum:
+            return i
+
+    return -1
+```
+
+**Complexity:** `O(n)` time and `O(n)` extra space.
+
+### Variation B — Running prefix sum (optimized)
+
+The entire prefix array is unnecessary because the scan needs only the current left sum and the total sum.
 
 ```text
 totalSum = leftSum + nums[i] + rightSum
-```
-
-Therefore:
-
-```text
 rightSum = totalSum - leftSum - nums[i]
 ```
 
-The entire prefix array is unnecessary. A running `leftSum` contains all required prefix information.
+Calculate the right sum and compare before adding the current value to `leftSum`. Otherwise the pivot would incorrectly be included on the left.
 
-### Processing order
+**Invariant:** Before processing index `i`, `leftSum` equals the sum of all elements strictly before `i`, and every earlier index has failed the balance condition.
 
-At each index:
+**Pseudocode:**
 
-1. Derive `rightSum` while the current value is still excluded from `leftSum`.
-2. Compare `leftSum` and `rightSum`.
-3. If they differ, add `nums[i]` to `leftSum` for the next iteration.
+```text
+function pivotIndex(nums):
+    totalSum = 0
 
-Updating `leftSum` before the comparison would incorrectly include the pivot itself on the left.
+    for num in nums:
+        totalSum += num
 
-### Invariant
+    leftSum = 0
 
-> Before processing index `i`, `leftSum` equals the sum of `nums[0..i - 1]`.
+    for i from 0 to length(nums) - 1:
+        rightSum = totalSum - leftSum - nums[i]
 
-### Complexity
+        if leftSum == rightSum:
+            return i
 
-- Time: `O(n)`.
-- Auxiliary space: `O(1)`.
+        leftSum += nums[i]
 
-### Interview-ready explanation
+    return -1
+```
 
-> I first calculate the total sum. While scanning, `leftSum` contains only elements before the candidate pivot. I derive the right sum as `totalSum - leftSum - nums[i]`. If the two sides match, I return the current index; otherwise, I add the current value to `leftSum`. This is `O(n)` time and `O(1)` auxiliary space.
+**Java implementation:** [FindPivotIndex.java](FindPivotIndex.java) (Variation B).
 
----
+**Complexity:** `O(n)` time and `O(1)` extra space.
+
+**Strong articulation:** “I calculate the total once, maintain the sum strictly to the left of the current pivot, and derive the right sum by excluding both the left sum and the pivot. Scanning left to right returns the first matching index.”
 
 ## 3. Subarray Sum Equals K (LeetCode 560)
 
-### Problem
+**Problem:** Count all nonempty contiguous subarrays whose sum equals `k`. Different index ranges count separately, even if they contain identical values. The array may contain negative numbers.
 
-Count all contiguous subarrays whose sum equals `k`. Subarrays with equal values but different index ranges count separately.
-
-```text
-nums = [1, 1, 1], k = 2
-answer = 2
-
-ranges: [0..1], [1..2]
-```
-
-### Why a sliding window is unsafe
-
-The array may contain negative values. Expanding a window does not necessarily increase its sum, and shrinking it does not necessarily decrease its sum. There is no reliable direction in which to move a boundary.
-
-### Relationship between two prefixes
-
-At the current position, suppose the cumulative sum is `currentPrefix`. If an earlier boundary had cumulative sum `earlierPrefix`, the enclosed subarray has sum:
+Example:
 
 ```text
-currentPrefix - earlierPrefix
+nums = [1, 1, 1]
+k = 2
+answer = 2  # ranges [0..1], [1..2]
 ```
 
-For that subarray to equal `k`:
+### Variation A — Prefix array and range enumeration
+
+A prefix array makes each individual range sum constant-time. However, we still need to test every possible pair of boundaries.
+
+**Invariant:** During enumeration, `count` equals the number of qualifying ranges already tested; every range is tested exactly once.
+
+**Pseudocode:**
+
+```text
+function subarraySum(nums, k):
+    n = length(nums)
+    prefix = new zero-initialized array of length n + 1
+
+    for i from 0 to n - 1:
+        prefix[i + 1] = prefix[i] + nums[i]
+
+    count = 0
+    for left from 0 to n - 1:
+        for right from left to n - 1:
+            if prefix[right + 1] - prefix[left] == k:
+                count++
+
+    return count
+```
+
+**Java implementation:** [SubarraySumEqualsKPrefixArray.java](SubarraySumEqualsKPrefixArray.java).
+
+**Complexity:** `O(n²)` time and `O(n)` extra space. There are `n(n + 1)/2` nonempty candidate ranges despite constant-time individual queries.
+
+### Variation B — Running prefix + frequency map (optimized)
+
+A sum-based sliding window has no reliable grow/shrink direction when negative values are allowed. Instead of testing all earlier boundaries individually, derive the exact prefix value needed.
 
 ```text
 currentPrefix - earlierPrefix = k
 earlierPrefix = currentPrefix - k
 ```
 
-The map stores a **frequency**, because every occurrence of the needed earlier prefix creates a different valid left boundary.
+The map stores frequencies, not just membership: every occurrence of the required earlier prefix represents a different valid left boundary. Seed `{0: 1}` because the empty prefix occurs once and enables ranges starting at index zero.
 
-### Why `{0 -> 1}` is necessary
+For `nums = [1, -1, 1]`, `k = 1`:
 
-The empty prefix occurs once before consuming any array element. It supplies the left boundary for a valid subarray starting at index `0`.
-
-### Trace
-
-For `nums = [1, -1, 1]` and `k = 1`:
-
-| Index | Value | Current prefix | Earlier prefix needed | Matches added | Count | Frequency map after update |
-|---:|---:|---:|---:|---:|---:|---|
+| Index | Value | Current prefix | Needed prefix | Matches added | Count | Map after update |
+| ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | start | — | 0 | — | — | 0 | `{0=1}` |
 | 0 | 1 | 1 | 0 | 1 | 1 | `{0=1, 1=1}` |
 | 1 | -1 | 0 | -1 | 0 | 1 | `{0=2, 1=1}` |
 | 2 | 1 | 1 | 0 | 2 | 3 | `{0=2, 1=2}` |
 
-At index `2`, prefix value `0` has occurred at two different earlier boundaries, producing two different subarrays ending at index `2`.
+At index 2, two earlier zero prefixes produce two distinct ranges ending there. Count all matching frequencies, then record the current prefix. Reversing this order can incorrectly count an empty range when `k == 0`.
 
-### Update order
+**Invariant:** After consuming the current element but before recording its prefix, the frequency map contains exactly the occurrences of all strictly earlier prefix boundaries.
+
+**Pseudocode:**
 
 ```text
-1. Add the current value to the prefix.
-2. Count earlier occurrences of currentPrefix - k.
-3. Record the current prefix.
+function subarraySum(nums, k):
+    freq = empty map
+    freq[0] = 1
+    prefixSum = 0
+    count = 0
+
+    for num in nums:
+        prefixSum += num
+        requiredVal = prefixSum - k
+
+        count += freq.getOrDefault(requiredVal, 0)
+        freq[prefixSum] = freq.getOrDefault(prefixSum, 0) + 1
+
+    return count
 ```
 
-The lookup happens first because the map should represent strictly earlier boundaries during the lookup.
+The result update adds all earlier matches. The frequency update records one occurrence for future lookups. These are separate responsibilities.
 
-### Invariant
+**Java implementation:** [SubarraySumEqualsK.java](SubarraySumEqualsK.java).
 
-> Before inserting the current prefix, `prefixFrequency` stores how many times every prefix sum occurred at all earlier boundaries.
+**Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
-### Why these two updates are different
-
-```java
-subarrayCount += prefixFrequency.getOrDefault(earlierPrefixNeeded, 0);
-```
-
-adds newly discovered valid subarrays to the result.
-
-```java
-prefixFrequency.put(
-        prefixSum,
-        prefixFrequency.getOrDefault(prefixSum, 0) + 1
-);
-```
-
-records one more occurrence of the current prefix for future iterations. It does not update the answer.
-
-### Prefix-array alternative
-
-[SubarraySumEqualsKPrefixArray.java](./SubarraySumEqualsKPrefixArray.java) uses the same constructor idea as Range Sum Query:
-
-1. Build the prefix array in `O(n)`.
-2. Enumerate every `(left, right)` pair.
-3. Test each range in `O(1)`.
-
-This improves each individual range calculation, but there are still `O(n^2)` candidate ranges. Total time therefore remains `O(n^2)`, with `O(n)` auxiliary space.
-
-### Optimized complexity
-
-- Time: `O(n)` average.
-- Auxiliary space: `O(n)`.
-
-### Interview-ready explanation
-
-> Because the array may contain negative values and the target is an exact sum, a sliding window has no safe movement rule. I scan with a cumulative prefix sum. A subarray ending here sums to `k` when an earlier prefix equals `currentPrefix - k`. I store frequencies because duplicate earlier prefixes represent distinct left boundaries. The map starts with `{0 -> 1}` for subarrays beginning at index zero, and I count matches before recording the current prefix. The algorithm uses `O(n)` average time and `O(n)` auxiliary space.
-
----
+**Strong articulation:** “I rearrange the range-sum equation to find the required earlier prefix, count every occurrence through a frequency map, and insert the current prefix only after the lookup.”
 
 ## 4. Contiguous Array (LeetCode 525)
 
-### Problem
+**Problem:** Given a binary array, return the maximum length of a contiguous subarray containing equal numbers of zeroes and ones.
 
-Return the maximum length of a contiguous subarray containing the same number of zeroes and ones.
+Example:
 
 ```text
 nums = [0, 0, 1, 0, 1, 1]
-answer = 6
+answer = 6  # three zeroes and three ones
 ```
 
-The whole array has three zeroes and three ones.
+Treat zero as -1 and one as +1. Equal numbers of zeroes and ones now mean a transformed range sum of zero. Equal cumulative balances at two boundaries therefore identify a balanced range.
 
-### Transform the condition
-
-Treat:
-
-```text
-0 as -1
-1 as +1
-```
-
-Now a range with equal counts has transformed sum `0`. If the same cumulative balance occurs at two indices, everything between those positions has net balance zero.
-
-### Why store the earliest index
-
-The result asks for maximum length, not the number of ranges. For a current index `i`, the earliest previous occurrence of the same balance produces the longest possible distance:
-
-```text
-length = i - earliestIndex
-```
-
-Never overwrite an existing balance's index.
-
-### Why `{0 -> -1}` is necessary
-
-Balance zero exists before the array begins, at conceptual index `-1`. If the balance returns to zero at index `i`, the range `[0..i]` has length:
-
-```text
-i - (-1) = i + 1
-```
-
-### Trace
+For maximum length, store the earliest ending index for each balance, not its frequency. If the current balance has already occurred at index `j`, the balanced subarray runs from `j + 1` through `i`, with length `i - j`. Seed `{0: -1}` because the empty prefix precedes index zero. Never overwrite an earlier index.
 
 For `nums = [0, 0, 1, 1]`:
 
-| Index | Value | Balance | Action | Maximum | Earliest-index map after step |
-|---:|---:|---:|---|---:|---|
+| Index | Value | Balance | Action | Maximum | Earliest-index map |
+| ---: | ---: | ---: | --- | ---: | --- |
 | start | — | 0 | initialize | 0 | `{0=-1}` |
 | 0 | 0 | -1 | store first index | 0 | `{0=-1, -1=0}` |
 | 1 | 0 | -2 | store first index | 0 | `{0=-1, -1=0, -2=1}` |
 | 2 | 1 | -1 | length `2 - 0 = 2` | 2 | `{0=-1, -1=0, -2=1}` |
 | 3 | 1 | 0 | length `3 - (-1) = 4` | 4 | `{0=-1, -1=0, -2=1}` |
 
-### Invariant
+**Invariant:** After processing index `i`, the map stores the earliest ending index of every encountered balance, and `maxLength` is the longest balanced range ending at or before `i`.
 
-> After processing index `i`, the map stores the earliest index at which each encountered balance occurred, and `maxLength` is the longest balanced subarray ending at or before `i`.
+**Pseudocode:**
 
-### Complexity
+```text
+function findMaxLength(nums):
+    earliestIndex = empty map
+    earliestIndex[0] = -1
+    balance = 0
+    maxLength = 0
 
-- Time: `O(n)` average.
-- Auxiliary space: `O(n)`.
+    for i from 0 to length(nums) - 1:
+        if nums[i] == 0:
+            balance--
+        else:
+            balance++
 
-### Interview-ready explanation
+        if balance in earliestIndex:
+            maxLength = max(maxLength, i - earliestIndex[balance])
+        else:
+            earliestIndex[balance] = i
 
-> I transform zero into `-1` and one into `+1`, so equal counts become a zero-sum range. If the same running balance appears twice, the elements between those positions have net balance zero. Since the objective is maximum length, I store the earliest index for every balance. I initialize balance zero at index `-1` to support ranges beginning at zero. Each index is processed once, so the solution is `O(n)` average time and `O(n)` auxiliary space.
+    return maxLength
+```
 
----
+**Java implementation:** [ContiguousArray.java](ContiguousArray.java).
+
+**Complexity:** Expected `O(n)` time and `O(n)` extra space.
+
+**Strong articulation:** “I transform the binary values into a running balance, then use repeated balances to identify zero-sum ranges. I retain the earliest index of each balance to maximize every candidate length.”
 
 ## 5. Subarray Sums Divisible by K (LeetCode 974)
 
-### Problem
+**Problem:** Count all nonempty contiguous subarrays whose sum is divisible by a positive integer `k`.
 
-Count all non-empty contiguous subarrays whose sum is divisible by `k`.
+Example:
 
 ```text
-nums = [4, 5, 0, -2, -3, 1], k = 5
+nums = [4, 5, 0, -2, -3, 1]
+k = 5
 answer = 7
 ```
 
-### Recognition
-
-The problem asks for a count of contiguous ranges and gives a divisibility condition. This suggests comparing the modulo state of current and earlier prefixes.
-
-### Derivation
-
-Let two prefix sums be `current` and `earlier`. Their enclosed range is divisible by `k` when:
+The range between two prefixes has a sum divisible by `k` precisely when both prefixes have equal normalized remainders modulo `k`.
 
 ```text
-(current - earlier) % k == 0
+(currentPrefix - earlierPrefix) % k == 0
 ```
 
-That is true when both prefix sums have the same normalized remainder modulo `k`.
+Use a frequency map because every matching earlier remainder gives a distinct valid range. Java's remainder operator can return a negative value (for example, `-2 % 5 == -2`), so normalize to the interval `[0, k - 1]` by adding `k` to a negative remainder.
 
-The map stores remainder frequencies because every matching earlier remainder creates one distinct subarray ending at the current element.
+For `nums = [2, 3, 1, 4]`, `k = 5`:
 
-### Java remainder normalization
-
-Java preserves the sign of the dividend:
-
-```text
--2 % 5 == -2
-```
-
-Normalize into `[0, k - 1]`:
-
-```java
-int remainder = sumSoFar % k;
-if (remainder < 0) {
-    remainder += k;
-}
-```
-
-### Short trace
-
-For `nums = [2, 3, 1, 4]` and `k = 5`:
-
-| Index | Value | Sum so far | Remainder | Earlier matches | Count | Remainder frequencies after update |
-|---:|---:|---:|---:|---:|---:|---|
+| Index | Value | Sum so far | Remainder | Earlier matches | Count | Map after update |
+| ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | start | — | 0 | 0 | — | 0 | `{0=1}` |
 | 0 | 2 | 2 | 2 | 0 | 0 | `{0=1, 2=1}` |
 | 1 | 3 | 5 | 0 | 1 | 1 | `{0=2, 2=1}` |
 | 2 | 1 | 6 | 1 | 0 | 1 | `{0=2, 1=1, 2=1}` |
 | 3 | 4 | 10 | 0 | 2 | 3 | `{0=3, 1=1, 2=1}` |
 
-The three valid ranges are `[0..1]`, `[0..3]`, and `[2..3]`.
+The three valid ranges are `[0..1]`, `[0..3]` and `[2..3]`.
 
-### Invariant
+**Invariant:** Before recording the current remainder, the frequency map contains exactly the normalized remainders of all earlier prefix boundaries.
 
-> Before recording the current remainder, the map stores the frequencies of all normalized prefix remainders at earlier boundaries.
-
-### Complexity
-
-- Time: `O(n)` average.
-- Auxiliary space: `O(min(n, k))`, commonly stated as `O(n)` under general input bounds.
-
-### Interview-ready explanation
-
-> A range sum is divisible by `k` when its two boundary prefix sums have the same normalized remainder modulo `k`. I scan while maintaining the cumulative sum and a frequency map of earlier remainders. The map begins with remainder zero occurring once for the empty prefix. At each element, I normalize Java's possibly negative remainder, add its earlier frequency to the result, and then increment its frequency. This takes `O(n)` average time and `O(n)` auxiliary space in the general case.
-
----
-
-## Consolidated Decision Table
-
-| Problem | Cumulative state | Earlier state needed | Map meaning | Initial state | Result update |
-|---|---|---|---|---|---|
-| Range Sum Query | Full prefix array | Boundary at `left` | No map | `prefix[0] = 0` | Subtract two prefix positions |
-| Pivot Index | `leftSum` plus total | None | No map | `leftSum = 0` | Return matching index |
-| Subarray Sum Equals K | Prefix sum | `current - k` | Frequency | `{0=1}` | Add matching frequency |
-| Contiguous Array | `ones - zeroes` balance | Same balance | Earliest index | `{0=-1}` | Maximize distance |
-| Sums Divisible by K | Normalized remainder | Same remainder | Frequency | `{0=1}` | Add matching frequency |
-
-## Recurring Mistake Log
-
-### Prefix position versus array index
-
-`prefix[p]` contains `p` elements, so its last included array index is `p - 1`.
-
-### Preprocessing versus a query
-
-Building the prefix array is `O(n)`. Once built, one range query is `O(1)`. Do not combine those into `O(n)` for every query.
-
-### Frequency versus earliest index
-
-- Counting all ranges requires every earlier occurrence: store a frequency.
-- Maximizing a range requires the farthest earlier boundary: store the earliest index.
-
-### Result update versus state update
+**Pseudocode:**
 
 ```text
-count += number of earlier matches
-frequency[currentState] += 1
+function subarraysDivByK(nums, k):
+    remainderFrequency = empty map
+    remainderFrequency[0] = 1
+    sumSoFar = 0
+    count = 0
+
+    for num in nums:
+        sumSoFar += num
+        remainder = sumSoFar % k
+
+        if remainder < 0:
+            remainder += k
+
+        count += remainderFrequency.getOrDefault(remainder, 0)
+        remainderFrequency[remainder] =
+            remainderFrequency.getOrDefault(remainder, 0) + 1
+
+    return count
 ```
 
-These lines serve different purposes and are not interchangeable.
+**Java implementation:** [SubarraySumsDivisibleByK.java](SubarraySumsDivisibleByK.java).
 
-### Pattern recognition language
+**Complexity:** Expected `O(n)` time and `O(min(n + 1, k))` extra space, since at most `k` distinct normalized remainders and `n + 1` prefix boundaries exist.
 
-Do not say a problem is not Sliding Window merely because it has several possible subarrays. Say why the condition lacks a reliable grow/shrink rule, or why the solution must compare the current cumulative state with many historical boundaries.
-
-### Invariant language
-
-An invariant states what is guaranteed and when. Prefer:
-
-> Before processing index `i`, `leftSum` equals the sum of all elements strictly before `i`.
-
-Avoid:
-
-> We keep calculating the left side and find the answer.
-
-## 45–60 Second Articulation Drill
-
-For any new Prefix Sum problem, speak in this order:
-
-1. **Recognition:** What words or constraints suggest cumulative state?
-2. **Definition:** What exactly does the prefix or running state represent?
-3. **Derivation:** What cancels between the current and earlier boundary?
-4. **Storage:** Do you need a prefix array, frequency, or earliest index?
-5. **Initialization:** Does the empty prefix require `0`, `{0=1}`, or `{0=-1}`?
-6. **Invariant:** What is guaranteed before or after each iteration?
-7. **Correctness:** Why does every update correspond to exactly the required range or result?
-8. **Complexity:** Separate preprocessing, query time, total time, and auxiliary space.
-
-Compact template:
-
-> The problem asks for ____, so I track ____. At the current position, a valid range requires an earlier state of ____. I store ____ because the objective is ____. I initialize ____ to represent ____. Before each update, ____. This examines each element once, so the time is ____ and the auxiliary space is ____.
+**Strong articulation:** “I compare normalized prefix remainders: equal remainders imply that the intervening sum is divisible by k. I count all earlier matches before recording the current remainder.”
