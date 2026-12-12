@@ -33,9 +33,20 @@ graph TD
 
 ## 3. Visual execution trace — all 14 steps
 
-![Fourteen successive stack snapshots showing invocation IDs, local parameters, pending operations, and cumulative calls, current depth and peak depth.](../../assets/recursion-branching-stack-trace.svg)
+![Animated 14-step execution trace showing the recursive call tree, runtime call stack, current Python statement, local parameters, pending operations, total invocations, current depth and peak depth.](../../assets/recursion-branching-stack-trace.svg)
 
-Read left to right, then down. Green = currently executing; gray = suspended caller. The outer caller is omitted. Each snapshot is immediately after a push or pop.
+The animation automatically loops through all 14 execution steps every 46 seconds, synchronizing the recursive call tree, runtime call stack and current Python statement. Each state shows the stack immediately after a push or pop; the outer caller is omitted.
+
+**Color legend:**
+
+- Green — Currently executing
+- Gray — Suspended caller
+- Blue — Completed invocation (returned)
+- Dashed outline — Not yet invoked
+
+Observe how stack frames are pushed and popped, and how the total invocation count differs from the current and peak stack depth.
+
+For static revision, refer to the [exact execution trace in Section 4](#4-exact-trace-text-alternative).
 
 **Focus on step 7:** invocation #2 and its two child invocations (#3, #4) have returned. Their frames are removed. Invocation #1 resumes just before call B; the right subtree has not yet started. Four calls have occurred, but only one recursive frame remains.
 
