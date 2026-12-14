@@ -1,6 +1,6 @@
 # 03 — Factorial and Recursive Space Complexity
 
-[Previous: Recursive Execution Order](02-recursion-execution-order.md) · [Next: Branching Recursion](04-recursion-branching-and-stack-complexity.md)
+[Previous: Recursive Execution Order](02-execution-order.md) · [Next: Branching Recursion](04-branching-and-stack-complexity.md)
 
 ## 1. Problem and recursive contract
 

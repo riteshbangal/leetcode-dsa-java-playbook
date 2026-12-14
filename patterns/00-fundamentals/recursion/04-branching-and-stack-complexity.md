@@ -1,6 +1,6 @@
 # 04 — Branching Recursion and Stack Complexity
 
-[Previous: Factorial and Space Complexity](03-recursion-factorial-and-space-complexity.md)
+[Previous: Factorial and Space Complexity](03-factorial-and-space-complexity.md)
 
 ## 1. Example: two recursive calls
 
@@ -33,7 +33,7 @@ graph TD
 
 ## 3. Visual execution trace — all 14 steps
 
-![Animated 14-step execution trace showing the recursive call tree, runtime call stack, current Python statement, local parameters, pending operations, total invocations, current depth and peak depth.](../../assets/recursion-branching-stack-trace.svg)
+![Animated 14-step execution trace showing the recursive call tree, runtime call stack, current Python statement, local parameters, pending operations, total invocations, current depth and peak depth.](../../../assets/recursion-branching-stack-trace.svg)
 
 The animation automatically loops through all 14 execution steps every 46 seconds, synchronizing the recursive call tree, runtime call stack and current Python statement. Each state shows the stack immediately after a push or pop; the outer caller is omitted.
 

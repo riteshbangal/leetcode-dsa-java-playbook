@@ -1,6 +1,6 @@
 # 07 — Local vs. Shared Mutable State
 
-[Previous: Information Flow and Tail Recursion](06-recursion-information-flow-and-tail-recursion.md)
+[Previous: Information Flow and Tail Recursion](06-information-flow-and-tail-recursion.md)
 
 > Each recursive invocation has independent local bindings, but those bindings can reference the same mutable object. **Stack unwinding restores execution control, not object state.**
 

@@ -1,6 +1,6 @@
 # 02 — Recursive Execution Order
 
-[Previous: Call Stack and Unwinding](01-recursion-call-stack-and-unwinding.md)
+[Previous: Call Stack and Unwinding](01-call-stack-and-unwinding.md)
 
 ## Objective
 

@@ -1,6 +1,6 @@
 # 09 — Backtracking Foundations
 
-[Previous: Tree Recursion and Result Composition](08-recursion-tree-and-result-composition.md)
+[Previous: Tree Recursion and Result Composition](08-tree-and-result-composition.md)
 
 > **Mental model:** Choose → Explore → Undo → Explore the alternative. Returning from recursion restores execution control; undo restores shared working state.
 

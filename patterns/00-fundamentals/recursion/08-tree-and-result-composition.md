@@ -1,6 +1,6 @@
 # 08 — Tree Recursion and Result Composition
 
-[Previous: Local vs. Shared Mutable State](07-recursion-local-and-shared-state.md)
+[Previous: Local vs. Shared Mutable State](07-local-and-shared-state.md)
 
 > Define what the function promises to do for any subtree. Delegate the smaller problems to recursive calls, then combine their results or modify the current node.
 

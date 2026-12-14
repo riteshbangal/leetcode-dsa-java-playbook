@@ -1,6 +1,6 @@
 # 10 — Fibonacci, Memoization and DP Foundations
 
-[Previous: Backtracking Foundations](09-recursion-backtracking-foundations.md)
+[Previous: Backtracking Foundations](09-backtracking-foundations.md)
 
 > **Mental model:** Define the subproblem, reuse computed results, then optimize storage if earlier states are no longer needed.
 

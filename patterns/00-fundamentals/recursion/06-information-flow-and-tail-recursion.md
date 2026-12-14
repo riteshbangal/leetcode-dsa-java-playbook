@@ -1,6 +1,6 @@
 # 06 — Downward vs. Upward Information Flow
 
-[Previous: Recursive Function Design](05-recursion-function-design.md)
+[Previous: Recursive Function Design](05-function-design.md)
 
 ## 1. Recursive sum — two approaches
 

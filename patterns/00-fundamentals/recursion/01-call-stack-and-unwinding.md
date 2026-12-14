@@ -41,7 +41,7 @@ Each invocation has its own logical stack frame and retains its own parameter `n
 
 ## 3. Call stack at the base case
 
-![Call stack for sum(5) at the base case: sum(0) is active, and sum(1) through sum(5) are suspended with their pending additions.](../../assets/sum-call-stack.png)
+![Call stack for sum(5) at the base case: sum(0) is active, and sum(1) through sum(5) are suspended with their pending additions.](../../../assets/sum-call-stack.png)
 
 *Figure 1 — The six recursive frames immediately before `sum(0)` returns. Any outer caller frame is omitted.*
 

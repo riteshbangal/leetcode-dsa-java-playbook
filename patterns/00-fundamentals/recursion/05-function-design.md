@@ -1,6 +1,6 @@
 # 05 — Recursive Function Design: Arrays and Strings
 
-[Previous: Branching Recursion and Stack Complexity](04-recursion-branching-and-stack-complexity.md)
+[Previous: Branching Recursion and Stack Complexity](04-branching-and-stack-complexity.md)
 
 **Mental model:** Define what the function returns, identify the smallest directly solvable subproblem, then reduce the logical boundaries on each recursive call. The input itself need not change.
 
