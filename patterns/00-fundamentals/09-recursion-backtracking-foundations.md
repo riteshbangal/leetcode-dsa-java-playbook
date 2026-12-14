@@ -61,7 +61,7 @@ Both recursive calls advance to `index + 1`. They differ only in the working sta
 
 ## 3. Execution trace — all 24 events
 
-[Interactive step-by-step visualizer (HTML)](../../assets/subsets-backtracking-trace.html) — download and open locally in a browser. GitHub's Markdown and HTML source preview do not execute this script. The static table below works directly on GitHub.
+[Open interactive step-by-step visualizer](https://riteshbangal.github.io/leetcode-dsa-java-playbook/assets/subsets-backtracking-trace.html) — runs directly in your browser via GitHub Pages; no download required. The static table below is also available for quick revision.
 
 ```text
 1  def explore(nums, index, path, result):
