@@ -1,0 +1,78 @@
+# Complexity Analysis — Time & Space
+
+**Identify the input. Count the work. Measure peak memory. Justify the complexity.**
+
+A foundation-first learning track for independently deriving the time and space complexity of unfamiliar Java algorithms and explaining the reasoning in technical interviews.
+
+## Learning objectives
+
+- Identify input sizes and independent variables.
+- Derive complexity from operation counts rather than memorized patterns.
+- Analyze iterative, recursive and mixed algorithms.
+- Distinguish total space, auxiliary space, output space and recursion stack usage.
+- Account for the cost of Java collections and library operations.
+- Explain assumptions, compare alternative solutions and identify optimization opportunities.
+
+## V1 — Core foundations
+
+V1 focuses on practical interview readiness for common easy and medium DSA problems. It builds a reusable analytical framework without requiring advanced mathematical analysis upfront.
+
+| Module | Topic | Coverage | Status | Planned file |
+| --- | --- | --- | --- | --- |
+| 01 | Complexity Fundamentals | Input size, operation counting, growth rates, Big O / Theta / Omega, dominant terms, best/average/worst cases | Not started | `01-fundamentals.md` |
+| 02 | Iterative Complexity | Sequential and nested loops, dependent bounds, logarithmic growth, multiple input variables, aggregate loop counting | Not started | `02-iterative-complexity.md` |
+| 03 | Recursive Complexity | Number of calls, work per call, recursion trees, basic recurrence relations, call-stack depth, memoization | Not started | `03-recursive-complexity.md` |
+| 04 | Space Complexity | Input/output space, auxiliary space, allocations, peak live memory, iterative vs. recursive space | Not started | `04-space-complexity.md` |
+| 05 | Practical Complexity Analysis | Java collections and APIs, sorting, basic amortized analysis, mixed algorithms, DSA patterns and independent assessment | Not started | `05-practical-analysis.md` |
+
+**Progress:** 0/5 modules completed.
+
+Module files will be created and linked here after each module is completed and reviewed.
+
+## Reusable analysis framework
+
+Apply this checklist to every algorithm, including unfamiliar code:
+
+1. Define the input size(s), such as n, m, V and E, and relevant assumptions.
+2. Identify operations and their costs, including helper methods and library calls.
+3. Determine execution frequency; use sums, geometric progressions or recurrences where appropriate.
+4. Combine costs and simplify to a justified asymptotic bound, retaining independent input variables.
+5. Calculate peak simultaneously live memory, including recursive stack frames and temporary allocations.
+6. State auxiliary and output space separately when relevant.
+7. Specify the case being analyzed (worst, average, best, expected or amortized, as applicable) and validate the reasoning.
+
+Do not assume that nested loops are always quadratic, recursion is always exponential, or every collection operation is constant time. Big O describes an asymptotic upper bound; it is not itself a synonym for worst-case analysis.
+
+## Learning workflow
+
+**Concept → Java example → Independent derivation → Review → Unseen exercises → Documentation**
+
+- Study one concept at a time; introduce examples with increasing difficulty.
+- Attempt the time and space complexity independently before viewing the explanation.
+- Explain the operation count, peak memory and assumptions aloud.
+- Review mistakes and test the same reasoning on variations.
+- Reuse existing DSA solutions where useful rather than duplicating canonical implementations.
+- Generate and review each module's Markdown notes before committing; update the roadmap as modules are completed.
+
+Each module will contain conceptual explanations, derivation steps, Java examples, common pitfalls, practice questions and concise revision notes.
+
+## V1 completion criteria
+
+V1 is complete when the learner can independently analyze unseen interview-level iterative, recursive and mixed Java methods; justify their time and auxiliary space bounds; distinguish total work from peak memory; account for relevant library costs; and compare brute-force and optimized approaches.
+
+## Future extensions — V2 and beyond
+
+The roadmap is extensible. The following are candidate topics, not prerequisites for V1 or a fixed module sequence:
+
+- Advanced recurrence relations and the Master Theorem.
+- Advanced amortized analysis (aggregate, accounting and potential methods).
+- Graph and advanced algorithm complexity, including representation-dependent costs.
+- Time/space trade-offs and deeper complexity optimization techniques.
+
+Add numbered modules or extend existing material as learning needs evolve; preserve completed foundation modules and update this README with the new scope.
+
+## Related material
+
+- [Recursion foundations](../recursion/)
+- [Pattern index and progress](../../README.md)
+- [Overall learning roadmap](../../../ROADMAP.md)
