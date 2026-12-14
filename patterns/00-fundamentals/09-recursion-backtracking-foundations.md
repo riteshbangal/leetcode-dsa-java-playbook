@@ -4,6 +4,9 @@
 
 > **Mental model:** Choose → Explore → Undo → Explore the alternative. Returning from recursion restores execution control; undo restores shared working state.
 
+> [!IMPORTANT]
+> **Revision TODO: [Permutations (LeetCode 46)](#8-permutations-leetcode-46--todo-revisit)** — revisit and implement independently.
+
 ## 1. Subsets — include or exclude
 
 Given distinct integers, return all possible subsets (including the empty subset). Order does not matter. Each element has two independent choices: include or exclude.
@@ -190,10 +193,61 @@ def combine(n, k):
 - Check success before input exhaustion: `path = [3, 4]`, `index = 4`, `k = 2` must be saved.
 - Include/exclude calls and undo placement remain unchanged. The fixed length is the only change to the decision logic.
 
+## 7. Combinations — loop-based backtracking
+
+Instead of explicit include/exclude calls, iterate over the remaining candidates.
+
+```python
+def explore(nums, index, path, result, k):
+    if len(path) == k:
+        result.append(path.copy())
+        return
+
+    for i in range(index, len(nums)):
+        path.append(nums[i])
+        explore(nums, i + 1, path, result, k)
+        path.pop()
+```
+
+Start with `explore(nums, 0, [], result, k)`. The loop implicitly handles exclusion by advancing to the next candidate. Recurse with `i + 1`, not `index + 1`, to continue after the actual selected element. No explicit exhaustion base case is needed: an empty loop returns naturally.
+
+## 8. Permutations (LeetCode 46) — TODO: revisit
+
+> [!IMPORTANT]
+> **TODO — HIGH PRIORITY FOR REVISION.** The solution was reviewed, but independent derivation and execution tracing are still pending. Revisit before treating this topic as mastered.
+
+Generate every ordering of distinct input elements. Unlike combinations, order matters: `[1, 2]` and `[2, 1]` are different arrangements. Every frame considers all unused elements.
+
+```python
+def explore(nums, path, used, result):
+    if len(path) == len(nums):
+        result.append(path.copy())
+        return
+
+    for i in range(len(nums)):
+        if used[i]:
+            continue
+
+        path.append(nums[i])
+        used[i] = True
+        explore(nums, path, used, result)
+        path.pop()
+        used[i] = False
+```
+
+Initialize with `explore(nums, [], [False] * len(nums), result)`. Both `path` and `used` must be restored before the next iteration. Time: O(n × n!); auxiliary space: O(n); output space: O(n × n!).
+
+**Revision checklist:**
+
+- [ ] Trace `[1, 2, 3]` manually, including `path`, `used` and the loop position in each frame.
+- [ ] Explain why the loop starts at zero in every invocation, unlike combinations.
+- [ ] Explain why both `path.pop()` and `used[i] = False` are necessary.
+- [ ] Derive and implement the solution independently without referring to the code.
+
 ## Interview articulation — Subsets
 
 I model each element as an include/exclude decision. I choose an element, recurse to the next index, restore the shared path, and explore the exclusion. At the base case I save an independent snapshot. Both branches advance the index. The algorithm generates 2ⁿ subsets in O(n × 2ⁿ) time, with O(n) auxiliary space excluding output.
 
 ---
 
-*Draft scope: Subsets and include/exclude Combinations covered. Loop-based Combinations and Permutations will be added after their learning exercises.*
+*Coverage: Subsets and both Combinations approaches covered. Permutations reviewed but deferred for independent practice.*
