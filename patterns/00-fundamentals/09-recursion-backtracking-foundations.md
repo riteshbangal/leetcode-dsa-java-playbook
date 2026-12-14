@@ -151,10 +151,49 @@ In Chapter 07, both recursive branches needed the current element, so we undid t
 
 Each element appears in half the subsets, so for `n ≥ 1` there are exactly `n × 2^(n−1)` saved element references. Only one root-to-leaf path is active at a time; the stack and shared working list require O(n) space. Append/pop are amortized O(1); copying a path of length k costs O(k). Printing the entire result is excluded from the algorithm's time bound. Empty input produces one empty subset.
 
-## Interview articulation
+## 6. Combinations (LeetCode 77) — reuse include/exclude recursion
+
+Given `n` and `k`, return all combinations of exactly `k` distinct numbers from `1` to `n`.
+
+```text
+Input: n = 4, k = 2
+Output: [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
+```
+
+**Key insight:** Reuse the Subsets algorithm but change its base cases. Instead of generating all subsets and filtering them afterward, save and stop as soon as the path reaches size `k`.
+
+```python
+def explore(nums, index, path, result, k):
+    if len(path) == k:
+        result.append(path.copy())
+        return
+
+    if index == len(nums):
+        return
+
+    path.append(nums[index])
+    explore(nums, index + 1, path, result, k)  # Include
+    path.pop()
+    explore(nums, index + 1, path, result, k)  # Exclude
+
+
+def combine(n, k):
+    result = []
+    explore(list(range(1, n + 1)), 0, [], result, k)
+    return result
+```
+
+**Revision notes:**
+
+- Checking the desired length only when `index == len(nums)` is correct, but still explores every subset.
+- Returning immediately when `len(path) == k` avoids exploring unnecessary descendants (pruning).
+- Check success before input exhaustion: `path = [3, 4]`, `index = 4`, `k = 2` must be saved.
+- Include/exclude calls and undo placement remain unchanged. The fixed length is the only change to the decision logic.
+
+## Interview articulation — Subsets
 
 I model each element as an include/exclude decision. I choose an element, recurse to the next index, restore the shared path, and explore the exclusion. At the base case I save an independent snapshot. Both branches advance the index. The algorithm generates 2ⁿ subsets in O(n × 2ⁿ) time, with O(n) auxiliary space excluding output.
 
 ---
 
-*Draft scope: Subsets only. Combinations and Permutations will be added after their learning exercises.*
+*Draft scope: Subsets and include/exclude Combinations covered. Loop-based Combinations and Permutations will be added after their learning exercises.*
