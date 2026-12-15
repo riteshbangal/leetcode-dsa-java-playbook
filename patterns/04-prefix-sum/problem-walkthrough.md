@@ -288,21 +288,27 @@ For `nums = [0, 0, 1, 1]`:
 
 ```text
 function findMaxLength(nums):
-    earliestIndex = empty map
-    earliestIndex[0] = -1
-    balance = 0
+    n = nums.length
+    prefix = new array of size n + 1
+    prefix[0] = 0
+
+    // Step 1: Construct prefix array
+    for i = 0 to n - 1:
+        val = -1 if nums[i] == 0 else 1
+        prefix[i + 1] = prefix[i] + val
+
+    // Step 2: Find maximum distance between equal prefixes
+    seen = empty map
     maxLength = 0
 
-    for i from 0 to length(nums) - 1:
-        if nums[i] == 0:
-            balance--
-        else:
-            balance++
+    for i = 0 to n:
+        currVal = prefix[i]
 
-        if balance in earliestIndex:
-            maxLength = max(maxLength, i - earliestIndex[balance])
+        if seen.containsKey(currVal):
+            length = i - seen.get(currVal)
+            maxLength = max(maxLength, length)
         else:
-            earliestIndex[balance] = i
+            seen.put(currVal, i)
 
     return maxLength
 ```
