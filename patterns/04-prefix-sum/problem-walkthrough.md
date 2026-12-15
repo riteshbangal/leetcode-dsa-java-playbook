@@ -357,21 +357,29 @@ The three valid ranges are `[0..1]`, `[0..3]` and `[2..3]`.
 
 ```text
 function subarraysDivByK(nums, k):
-    remainderFrequency = empty map
-    remainderFrequency[0] = 1
-    sumSoFar = 0
+    n = nums.length
+    prefix = new array of size n + 1
+    prefix[0] = 0
+
+    // Step 1: Construct prefix array
+    for i = 0 to n - 1:
+        prefix[i + 1] = prefix[i] + nums[i]
+
+    // Step 2: Count matching remainders
+    seen = empty map
+    seen.put(0, 1)
     count = 0
 
-    for num in nums:
-        sumSoFar += num
-        remainder = sumSoFar % k
+    for i = 1 to n:
+        remainder = prefix[i] % k
 
         if remainder < 0:
             remainder += k
 
-        count += remainderFrequency.getOrDefault(remainder, 0)
-        remainderFrequency[remainder] =
-            remainderFrequency.getOrDefault(remainder, 0) + 1
+        if seen.containsKey(remainder):
+            count += seen.get(remainder)
+
+        seen.put(remainder, seen.getOrDefault(remainder, 0) + 1)
 
     return count
 ```
