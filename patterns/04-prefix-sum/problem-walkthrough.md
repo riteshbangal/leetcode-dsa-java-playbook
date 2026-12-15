@@ -217,7 +217,41 @@ At index 2, two earlier zero prefixes produce two distinct ranges ending there. 
 
 **Invariant:** After consuming the current element but before recording its prefix, the frequency map contains exactly the occurrences of all strictly earlier prefix boundaries.
 
-**Pseudocode:**
+**Pseudocode — Approach 1: Build prefix array separately, then use a frequency map:**
+
+```text
+function subarraySum(nums, k):
+
+    n = nums.length
+    prefix = new array of size n + 1
+    prefix[0] = 0
+
+    // Step 1: Construct prefix array
+    for i = 0 to n - 1:
+        prefix[i + 1] = prefix[i] + nums[i]
+
+    // Step 2: Count matching earlier prefixes
+    seen = empty map
+    seen.put(0, 1)
+    count = 0
+
+    for i = 1 to n:
+        currVal = prefix[i]
+        need = currVal - k
+
+        if seen.containsKey(need):
+            count += seen.get(need)
+
+        seen.put(currVal, seen.getOrDefault(currVal, 0) + 1)
+
+    return count
+```
+
+Start the second loop at `1` because `prefix[0]` is already recorded through `seen.put(0, 1)`. Before processing prefix position `i`, the map contains frequencies of `prefix[0..i - 1]`. Both passes are linear: expected `O(n)` time and `O(n)` extra space for the prefix array and map.
+
+**Pseudocode — Approach 2: Running prefix sum + frequency map (space refinement):**
+
+The prefix array is unnecessary because the current prefix can be calculated incrementally. This removes the array allocation but retains `O(n)` auxiliary space for the map.
 
 ```text
 function subarraySum(nums, k):
@@ -238,7 +272,7 @@ function subarraySum(nums, k):
 
 The result update adds all earlier matches. The frequency update records one occurrence for future lookups. These are separate responsibilities.
 
-**Java implementation:** [SubarraySumEqualsK.java](SubarraySumEqualsK.java).
+**Java implementation:** [SubarraySumEqualsK.java](SubarraySumEqualsK.java) (Approach 2; Approach 1 is documented as pseudocode).
 
 **Complexity:** Expected `O(n)` time and `O(n)` extra space.
 
