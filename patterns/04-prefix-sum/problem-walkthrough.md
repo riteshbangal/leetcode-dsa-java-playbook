@@ -193,7 +193,7 @@ function subarraySum(nums, k):
 
 **Complexity:** `O(n²)` time and `O(n)` extra space. There are `n(n + 1)/2` nonempty candidate ranges despite constant-time individual queries.
 
-### Variation B — Running prefix + frequency map (optimized)
+### Variation B — Prefix array + frequency map (optimized)
 
 A sum-based sliding window has no reliable grow/shrink direction when negative values are allowed. Instead of testing all earlier boundaries individually, derive the exact prefix value needed.
 
@@ -215,9 +215,9 @@ For `nums = [1, -1, 1]`, `k = 1`:
 
 At index 2, two earlier zero prefixes produce two distinct ranges ending there. Count all matching frequencies, then record the current prefix. Reversing this order can incorrectly count an empty range when `k == 0`.
 
-**Invariant:** After consuming the current element but before recording its prefix, the frequency map contains exactly the occurrences of all strictly earlier prefix boundaries.
+**Invariant:** Before processing prefix position `i`, the frequency map contains exactly the frequencies of `prefix[0..i - 1]`.
 
-**Pseudocode — Approach 1: Build prefix array separately, then use a frequency map:**
+**Pseudocode:**
 
 ```text
 function subarraySum(nums, k):
@@ -247,34 +247,13 @@ function subarraySum(nums, k):
     return count
 ```
 
-Start the second loop at `1` because `prefix[0]` is already recorded through `seen.put(0, 1)`. Before processing prefix position `i`, the map contains frequencies of `prefix[0..i - 1]`. Both passes are linear: expected `O(n)` time and `O(n)` extra space for the prefix array and map.
-
-**Pseudocode — Approach 2: Running prefix sum + frequency map (space refinement):**
-
-The prefix array is unnecessary because the current prefix can be calculated incrementally. This removes the array allocation but retains `O(n)` auxiliary space for the map.
-
-```text
-function subarraySum(nums, k):
-    freq = empty map
-    freq[0] = 1
-    prefixSum = 0
-    count = 0
-
-    for num in nums:
-        prefixSum += num
-        requiredVal = prefixSum - k
-
-        count += freq.getOrDefault(requiredVal, 0)
-        freq[prefixSum] = freq.getOrDefault(prefixSum, 0) + 1
-
-    return count
-```
+Start the second loop at `1` because `prefix[0]` is already recorded through `seen.put(0, 1)`.
 
 The result update adds all earlier matches. The frequency update records one occurrence for future lookups. These are separate responsibilities.
 
-**Java implementation:** [SubarraySumEqualsK.java](SubarraySumEqualsK.java) (Approach 2; Approach 1 is documented as pseudocode).
+**Java implementation:** [SubarraySumEqualsK.java](SubarraySumEqualsK.java) (same frequency-map logic, with cumulative sums calculated inline rather than in a separate array).
 
-**Complexity:** Expected `O(n)` time and `O(n)` extra space.
+**Complexity:** Expected `O(n)` time across two sequential passes and `O(n)` extra space for the prefix array and frequency map.
 
 **Strong articulation:** “I rearrange the range-sum equation to find the required earlier prefix, count every occurrence through a frequency map, and insert the current prefix only after the lookup.”
 
