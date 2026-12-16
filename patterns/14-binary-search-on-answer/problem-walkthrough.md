@@ -6,25 +6,20 @@ For each problem, derive the answer space, feasibility condition and monotonicit
 
 **Problem:** Given a non-negative integer `x`, return its square root rounded down, without using built-in exponent functions or operators. See [LeetCode 69](https://leetcode.com/problems/sqrtx/).
 
-**Example and dry run:** `x = 30`, answer = `5`.
+Example:
 
 ```text
-Candidate:  0  1  2  3  4  5  6  7 ... 30
-Square:     0  1  4  9 16 25 36 49 ... 900
-Feasible:   T  T  T  T  T  T  F  F ... F
-                           ^ last true
+x = 4
+answer = 2
 
-Range   Mid  Square  Feasible  Result  Next range
-[0,30]   15    225      F         0    [0,14]
-[0,14]    7     49      F         0    [0,6]
-[0,6]     3      9      T         3    [4,6]
-[4,6]     5     25      T         5    [6,6]
-[6,6]     6     36      F         5    [6,5]
+x = 30
+answer = 5
 
-low > high → return 5 (25 <= 30 < 36)
+x = 0
+answer = 0
 ```
 
-**Approach:** Search `[0, x]` because the integer square root of a non-negative integer cannot exceed `x`. A candidate is feasible if `mid * mid <= x`. Once a square exceeds `x`, all larger squares also exceed it. Find the last true (maximum feasible answer).
+Search `[0, x]` because the integer square root of a non-negative integer cannot exceed `x`. A candidate is feasible if `mid * mid <= x`. Once a square exceeds `x`, all larger squares also exceed it. Find the last true (maximum feasible answer).
 
 **Invariant:** `result` is the best feasible candidate recorded so far, initialized to the feasible fallback `0`. Any larger feasible candidate remains within `[low, high]`.
 
