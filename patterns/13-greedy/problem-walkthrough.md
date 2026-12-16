@@ -182,3 +182,72 @@ Using `>` instead of `>=` is equivalent because equal prices contribute zero.
 **Complexity:** `O(n)` time and `O(1)` auxiliary space. One scan with constant work per iteration; only the index and accumulated profit are maintained.
 
 **Strong articulation:** “I accumulate every positive difference between consecutive prices. With unlimited transactions and no transaction costs, I can capture every increase without absorbing any decrease. The sum is an attainable upper bound on the profit of any valid strategy.”
+
+## 3. Jump Game
+
+**Problem:** Given a nonempty array `nums` of nonnegative integers, start at index `0` and return whether the last index is reachable. Each `nums[i]` represents the maximum forward jump length from index `i`; any shorter positive jump is also allowed. The objective is reachability, not the minimum number of jumps. See [LeetCode 55](https://leetcode.com/problems/jump-game/).
+
+Examples:
+
+```text
+nums = [2,3,1,1,4]
+answer = true  # indices 0 -> 1 -> 4
+
+nums = [3,2,1,0,4]
+answer = false
+
+nums = [0]
+answer = true  # already at the destination
+```
+
+A brute-force approach explores possible jumping paths. Instead, scan reachable indices once and maintain the farthest reachable index, without committing to a particular jump.
+
+| Incorrect approach | Counterexample | Why it fails |
+| --- | --- | --- |
+| Always take the maximum jump | `[2,3,0,1,4]` | Jumping from 0 to 2 gets stuck; 0 to 1 to 4 succeeds. |
+| Choose a larger jump value | `[3,1,1,1,0]` | All later values are smaller, but 0 to 3 to 4 succeeds. Reach depends on index plus jump length. |
+| Use every index's jump capacity without a reachability check | `[1,0,5,1,4]` | Index 2 is unreachable, so its jump capacity cannot be used. |
+
+**Greedy decision:** Examine each reachable index `i` and extend the boundary using `maxReach = max(maxReach, i + nums[i])`. If `i > maxReach`, return `false` before updating the boundary. The last index is `length(nums) - 1`.
+
+`i` is the index being examined, not an actual jumping position. `i + nums[i]` is the potential reach from that index, while `maxReach` preserves the greatest reach discovered so far.
+
+For `nums = [3,0,0,1,0]`:
+
+| i | nums[i] | i + nums[i] | Previous maxReach | Updated maxReach |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 3 | 3 | 0 | 3 |
+| 1 | 0 | 1 | 3 | 3 |
+| 2 | 0 | 2 | 3 | 3 |
+| 3 | 1 | 4 | 3 | 4 |
+| 4 | 0 | 4 | 4 | 4 |
+
+Overwriting `maxReach` with `i + nums[i]` at index 1 would incorrectly shrink the boundary from 3 to 1. `max()` preserves the earlier possibility of reaching index 3, from which we can reach index 4. A zero value is not necessarily a failure.
+
+The decision is safe because all indices up to the discovered boundary are reachable: a jump from a reachable index can land at any intermediate position. Processing that index can only preserve or extend this contiguous range. If the next index lies beyond the boundary, every earlier index has already been considered and no forward jump can cross the gap. There is no need to explore individual paths.
+
+**Invariant:** After processing a reachable index `i`, `maxReach` is the greatest potential endpoint from the processed reachable positions (or the initial position). Every in-bounds index from `0` through `min(maxReach, lastIndex)` is reachable using jumps from processed positions. The boundary never decreases.
+
+**Pseudocode:**
+
+```text
+function canJump(nums):
+    lastIndex = length(nums) - 1
+    maxReach = 0
+
+    for i from 0 to lastIndex:
+        if i > maxReach:
+            return False
+
+        maxReach = max(maxReach, i + nums[i])
+
+    return maxReach >= lastIndex
+```
+
+Optional optimization: return `True` immediately once `maxReach >= lastIndex`. The pseudocode above retains the original full-scan approach.
+
+**Java implementation:** [JumpGame.java](JumpGame.java) — placeholder; implementation intentionally pending.
+
+**Complexity:** `O(n)` worst-case time (one traversal, constant work per index) and `O(1)` auxiliary space (a fixed number of variables).
+
+**Strong articulation:** “I scan reachable indices and maintain the farthest reachable boundary rather than choosing an actual jumping path. Each reachable index can extend that boundary but never shrink it. If the next index is beyond the boundary, the destination is unreachable. Otherwise, I succeed when the boundary covers the last index.”
