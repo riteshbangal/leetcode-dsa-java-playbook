@@ -1,6 +1,6 @@
 # Greedy — Problem Walkthrough
 
-For each problem, identify the optimization objective, derive a safe local decision, and state what the maintained state represents. Pseudocode follows the repository Java implementations unless explicitly marked as a counterexample.
+For each problem, identify the optimization objective, derive a safe local decision, and state what the maintained state represents. Pseudocode follows the repository Java implementations unless explicitly marked as a counterexample or pending implementation.
 
 ## 0. Foundation — When Greedy Fails
 
@@ -124,3 +124,61 @@ function findContentChildren(g, s):
 **Complexity:** `O(n log n + m log m)` time including the usual sorting bound and `O(n + m)` traversal as an upper bound (at most `m` iterations). Auxiliary traversal space is `O(1)`, excluding sorting workspace. Here `n` and `m` are the number of children and cookies. Sorting mutates the input arrays.
 
 **Strong articulation:** “I sort the requirements and resources, discard cookies too small for the smallest remaining child, and assign the smallest sufficient cookie when possible. This preserves an optimal matching. I advance the child pointer only on a match and the cookie pointer on every iteration, returning the child pointer as the number satisfied.”
+
+## 2. Best Time to Buy and Sell Stock II
+
+**Problem:** Given an array `prices`, where `prices[i]` is the stock price on day `i`, return the maximum total profit from multiple transactions. Hold at most one share at a time; selling and buying on the same day is allowed. There are no transaction fees, cooldowns or transaction limits. See [LeetCode 122](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/).
+
+Examples:
+
+```text
+prices = [7,1,5,3,6,4]
+answer = 7  # (5 - 1) + (6 - 3)
+
+prices = [1,3,4,4,6]
+answer = 5
+
+prices = [5,1,4,2,6]
+answer = 7
+
+prices = [7,6,4,3,1]
+answer = 0
+```
+
+Unlike Stock I, multiple transactions are allowed. Searching for the highest future selling price can miss profitable intermediate transactions. For example, buying at 1 and selling at 6 in `[7,1,5,3,6,4]` yields 5 instead of 7. Holding a fixed buy pointer in `[5,1,4]` can also miss the gain from 1 to 4.
+
+Compare adjacent prices and accumulate only nonnegative differences. Advance the index every iteration, even when the price drops. This is Greedy + Linear Traversal; neither sorting nor independent pointers are needed.
+
+For `prices = [5,1,4,2,6]`:
+
+| Previous price | Current price | Difference | Profit |
+| ---: | ---: | ---: | ---: |
+| 5 | 1 | -4 (ignore) | 0 |
+| 1 | 4 | +3 | 3 |
+| 4 | 2 | -2 (ignore) | 3 |
+| 2 | 6 | +4 | 7 |
+
+The choice is safe because the profit of any transaction equals the sum of its adjacent price differences. With at most one share held, no daily difference can be counted more than once. Therefore, the sum of all positive differences is an upper bound on every valid strategy. It is also attainable by capturing each increase and avoiding each decrease. Splitting a non-decreasing run into consecutive transactions preserves its total profit; for example, `(3 - 1) + (4 - 3) + (4 - 4) + (6 - 4) = 6 - 1 = 5`.
+
+**Invariant:** After processing index `i`, `profit` equals the maximum achievable profit from day `0` through day `i`.
+
+**Pseudocode:**
+
+```text
+function maxProfit(prices):
+    profit = 0
+
+    for i from 1 to length(prices) - 1:
+        if prices[i] >= prices[i - 1]:
+            profit += prices[i] - prices[i - 1]
+
+    return profit
+```
+
+Using `>` instead of `>=` is equivalent because equal prices contribute zero.
+
+**Java implementation:** [BestTimeToBuyAndSellStockII.java](BestTimeToBuyAndSellStockII.java) — placeholder; implementation intentionally pending.
+
+**Complexity:** `O(n)` time and `O(1)` auxiliary space. One scan with constant work per iteration; only the index and accumulated profit are maintained.
+
+**Strong articulation:** “I accumulate every positive difference between consecutive prices. With unlimited transactions and no transaction costs, I can capture every increase without absorbing any decrease. The sum is an attainable upper bound on the profit of any valid strategy.”

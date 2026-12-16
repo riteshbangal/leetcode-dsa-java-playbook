@@ -69,7 +69,7 @@ The same rule works for target 8 but fails for target 6. A feasible solution is 
 | Maximize valid partitions | Hashing + boundaries | When can a partition close safely? |
 | Eliminate invalid starting candidates | Running state | Can failed candidates be ruled out permanently? |
 
-These are candidate approaches, not guarantees. Only the matching and interval-scheduling variations have been studied so far.
+These are candidate approaches, not guarantees. Resource matching, local gain accumulation and interval scheduling have been studied so far.
 
 ### Greedy vs. supporting techniques
 
@@ -82,7 +82,7 @@ These are candidate approaches, not guarantees. Only the matching and interval-s
 | Dynamic Programming | Evaluate and reuse subproblem results when choices cannot be safely eliminated |
 | Backtracking | Explore alternative choices and restore state |
 
-Assign Cookies uses Greedy + Sorting + Two Pointers, not Sliding Window: the two pointers refer to different arrays, not the boundaries of a contiguous range.
+Assign Cookies uses Greedy + Sorting + Two Pointers, not Sliding Window: the two pointers refer to different arrays, not the boundaries of a contiguous range. Stock II uses Greedy + Linear Traversal: compare adjacent prices using one index, without sorting or independent pointers.
 
 ## 3. Variation Map
 
@@ -90,13 +90,13 @@ Assign Cookies uses Greedy + Sorting + Two Pointers, not Sliding Window: the two
 | --- | --- | --- | --- | --- |
 | Resource allocation | Maximize satisfied children | Sorted requirements and cookies; smallest sufficient resource | [Assign Cookies (455)](problem-walkthrough.md#1-assign-cookies) | Mandatory; guided reasoning, reference Java |
 | Interval scheduling | Maximize compatible intervals | Last retained end; earliest-ending compatible choice | [Non-overlapping Intervals (435)](../12-intervals/problem-walkthrough.md#4-non-overlapping-intervals) | Reinforcement from Pattern 12 |
-| Local gains | Maximize profit with multiple transactions | Running profit | [Stock II (122)](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/) | Mandatory; planned |
+| Local gains | Maximize profit with multiple transactions | Running profit; accumulate positive adjacent differences | [Stock II (122)](problem-walkthrough.md#2-best-time-to-buy-and-sell-stock-ii) | Mandatory; pseudocode and complexity derived, Java pending |
 | Reachability | Can the last index be reached? | Reachable boundary | [Jump Game (55)](https://leetcode.com/problems/jump-game/) | Mandatory; planned |
 | Minimum steps | Fewest jumps to the last index | Reachable boundaries and jump count | [Jump Game II (45)](https://leetcode.com/problems/jump-game-ii/) | Mandatory; planned |
 | Partition boundaries | Maximize valid parts | Last occurrences and partition boundary | [Partition Labels (763)](https://leetcode.com/problems/partition-labels/) | Mandatory; planned |
 | Candidate elimination | Feasible circular starting point | Running state and candidate start | [Gas Station (134)](https://leetcode.com/problems/gas-station/) | Optional; planned |
 
-Core progress: 1 of 5 mandatory problems covered through guided reasoning. Append walkthroughs as each problem is studied. The five mandatory problems admit iterative greedy solutions without requiring recursion, backtracking or dynamic programming.
+Core progress: 2 of 5 mandatory problems covered at the algorithm and pseudocode level. Append walkthroughs as each problem is studied. The five mandatory problems admit iterative greedy solutions without requiring recursion, backtracking or dynamic programming.
 
 ## 4. Common Invariant
 
@@ -107,6 +107,7 @@ This is a correctness framework; each problem requires a precise invariant.
 | Variation | Invariant / checkpoint |
 | --- | --- |
 | Assign Cookies | Before each iteration, the first `i` sorted children are matched, the first `j` cookies are assigned or discarded, and the committed matches can be extended to an optimal matching. |
+| Stock II | After processing day `i`, `profit` equals the maximum achievable profit through day `i`. |
 | Non-overlapping Intervals | After each decision, retained intervals are compatible and can be extended to an optimal schedule; the maintained end belongs to the last retained interval. |
 
 ### Safe selection and safe elimination
@@ -115,6 +116,7 @@ This is a correctness framework; each problem requires a precise invariant.
 | --- | --- |
 | Discard an insufficient cookie | It is smaller than the smallest remaining requirement, so it cannot satisfy any remaining child. |
 | Assign the smallest sufficient cookie | An optimal matching can be rearranged to include this pair without reducing its cardinality. Larger cookies remain available for other requirements. |
+| Accumulate positive adjacent price differences | Without fees, cooldowns or transaction limits, every positive difference can be captured without holding through negative differences. Their sum is attainable and bounds every valid strategy's profit. |
 | Retain the earliest-ending compatible interval | Replacing the first interval of an optimal remaining schedule with this interval leaves at least as much room for the rest. |
 
 An **exchange argument** proves safety by replacing a choice in an optimal solution with the greedy choice without worsening the objective. A **stays-ahead argument** instead proves that the greedy solution's progress is at least as good as competing feasible choices at the relevant checkpoints. The precise measure depends on the problem.
@@ -160,6 +162,7 @@ Both pointers start at zero. Advance the child pointer only on a match; advance 
 | Guard two independent array indices | `i < g.length && j < s.length` |
 | Check whether a resource is sufficient | `s[j] >= g[i]` |
 | Count matched children | Return `i` when it advances only on a successful match |
+| Compare adjacent values | Start at index `1`; compare `prices[i]` and `prices[i - 1]` |
 | Sort intervals by end | `Arrays.sort(intervals, Comparator.comparingInt(a -> a[1]))` |
 
 Sorting the input arrays changes their order; copy first if the contract requires preserving them.
@@ -170,10 +173,11 @@ Sorting the input arrays changes their order; copy first if the contract require
 | --- | --- | --- |
 | Assign Cookies, already sorted inputs | `O(n + m)` upper bound; at most `m` loop iterations | `O(1)` |
 | Assign Cookies, including sorting | `O(n log n + m log m)` for the usual sorting bound | `O(1)` traversal, plus sorting workspace |
+| Stock II, positive adjacent differences | `O(n)` | `O(1)` |
 | Interval scheduling, already end-sorted | `O(n)` | `O(1)` traversal |
 | Interval scheduling with Java comparator-based object-array sort | `O(n log n)` worst case | `O(n)` worst-case sorting workspace |
 
-For Assign Cookies, `n` is the number of children and `m` is the number of cookies. The space required for sorting depends on the Java sorting implementation.
+For Assign Cookies, `n` is the number of children and `m` is the number of cookies. The space required for sorting depends on the Java sorting implementation. For Stock II, `n` is the number of days.
 
 ### Complexity Memory Rules
 
@@ -197,6 +201,8 @@ For Assign Cookies, `n` is the number of children and `m` is the number of cooki
 | Using a strict greater-than test for matching | Equality satisfies the minimum requirement: `s[j] >= g[i]`. |
 | Advancing the child pointer on an insufficient cookie | Advance only the cookie pointer; the child still needs a match. |
 | Using OR in the two-array loop condition | Both indices must be valid; use AND. |
+| Searching for the highest future stock price | May miss intervening profitable transactions; compare adjacent prices instead. |
+| Keeping the previous stock position fixed after a decrease | Advance through every day, including price drops. |
 
 ## 8. Revision Checklist
 
@@ -205,6 +211,7 @@ For Assign Cookies, `n` is the number of children and `m` is the number of cooki
 - [ ] Can I state the problem-specific invariant?
 - [ ] Can I distinguish Greedy from its supporting traversal techniques?
 - [ ] Can I derive Assign Cookies independently, including both pointer updates, the AND condition and return value?
+- [ ] Can I explain why accumulating positive adjacent differences solves Stock II without tracking transactions?
 - [ ] Can I justify earliest-ending interval selection?
 - [ ] Can I separate sorting complexity from traversal complexity?
 
