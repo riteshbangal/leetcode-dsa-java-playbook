@@ -170,3 +170,94 @@ function isFeasible(weights, capacity, days):
 **Complexity:** `O(n log(S - M + 2))` time and `O(1)` auxiliary space, where `n` is the number of packages, `S = sum(weights)` and `M = max(weights)`. Computing the bounds takes `O(n)`; each binary search iteration uses a linear greedy feasibility check.
 
 **Strong articulation:** “I binary search capacities between the heaviest package and the total weight. For each candidate, I greedily load as many consecutive packages as possible each day. If all packages fit within the allowed days, I record the capacity and search left; otherwise I search right.”
+
+## 4. Magnetic Force Between Two Balls
+
+**Problem:** Given distinct basket positions `position` and `m` balls, place all balls in different baskets to maximize the minimum distance between any two placed balls. The distance is the difference between position values, not array indices. See [LeetCode 1552](https://leetcode.com/problems/magnetic-force-between-two-balls/).
+
+Example:
+
+```text
+position = [1, 2, 3, 4, 7], m = 3
+answer = 3 (place at 1, 4, 7)
+
+position = [1, 2, 3, 4, 10000], m = 3
+answer = 3 (place at 1, 4, 10000)
+
+position = [1, 2, 3, 4, 5], m = 3
+answer = 2 (place at 1, 3, 5)
+```
+
+Sort the positions and search candidate minimum distances from `1` to `max(position) - min(position)`. For a candidate distance, place the first ball at the leftmost basket, then greedily place each next ball at the earliest basket at least that distance from the last placed ball. This leaves maximum room for subsequent balls: the i-th greedy placement is no farther right than the i-th placement of any valid arrangement.
+
+A distance is feasible if `count >= m`. If a distance is feasible, every smaller distance is also feasible (last true). Record a feasible midpoint and search right for a larger minimum distance.
+
+**Invariant:** `result` stores the largest feasible distance recorded so far (initially `0`); any larger feasible distance remains within `[low, high]`. In the helper, `lastPlaced` is the position of the most recently placed ball, and `count` counts balls placed with consecutive gaps of at least the candidate distance.
+
+**Pseudocode:**
+
+```text
+function maxDistance(position, m):
+    sort(position)
+    low = 1
+    high = position[length(position) - 1] - position[0]
+    result = 0
+
+    while low <= high:
+        mid = low + (high - low) / 2
+
+        if isFeasible(position, mid, m):
+            result = mid
+            low = mid + 1
+        else:
+            high = mid - 1
+
+    return result
+
+
+function isFeasible(position, distance, m):
+    lastPlaced = position[0]
+    count = 1
+
+    for i from 1 to length(position) - 1:
+        if position[i] - lastPlaced >= distance:
+            count++
+            lastPlaced = position[i]
+
+    return count >= m
+```
+
+**Dry run:**
+
+```text
+position = [1, 2, 3, 4, 7], m = 3
+low = 1, high = 7 - 1 = 6
+
+Greedy helper (distance = 3):
+
+Basket:      1     2     3     4     7
+Action:    Place  Skip  Skip  Place Place
+Gap:         -     1     2     3     3
+lastPlaced:  1     1     1     4     7
+count:       1     1     1     2     3
+
+1 -------- 4 -------- 7
+     3           3
+
+count = 3 >= m -> feasible
+
+Binary search (last true):
+
+Range   Mid  Greedy placement  Count  Feasible  Result  Next range
+[1,6]    3   [1,4,7]             3      Yes       3      [4,6]
+[4,6]    5   [1,7]               2      No        3      [4,4]
+[4,4]    4   [1,7]               2      No        3      [4,3]
+
+low > high -> return 3
+```
+
+**Java implementation:** [MagneticForceBetweenTwoBalls.java](MagneticForceBetweenTwoBalls.java) — placeholder for independent practice.
+
+**Complexity:** `O(n log n + n log(R + 1))` time, where `n` is the number of baskets and `R = max(position) - min(position)`. Binary search and greedy traversal use `O(1)` auxiliary space, excluding the sorting workspace.
+
+**Strong articulation:** “I sort the basket positions and binary search the minimum distance between placed balls. For each candidate, I greedily place balls at the earliest valid baskets, preserving room for the remaining balls. If I can place at least m balls, I record the distance and search right; otherwise I search left.”

@@ -4,7 +4,7 @@ Search an ordered range of candidate answers for the **minimum or maximum feasib
 
 For problem definitions, examples and pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-**Priority:** Recommended | **Progress:** 3/4 core problems covered (guided reasoning; Java pending).
+**Priority:** Recommended | **Progress:** 4/4 core problems covered (guided reasoning; independent revision and Java pending).
 
 ## 1. Core Mental Model
 
@@ -69,7 +69,7 @@ Non-monotonic:  T  F  T  F  T  T  F  T  → unsafe to halve
 | Numeric answer; last true | [Sqrt(x) (69)](problem-walkthrough.md#1-sqrtx) | Guided; Java pending |
 | First true | [Koko Eating Bananas (875)](problem-walkthrough.md#2-koko-eating-bananas) | Guided; Java pending |
 | First true + greedy | [Capacity to Ship Packages (1011)](problem-walkthrough.md#3-capacity-to-ship-packages-within-d-days) | Guided; Java pending |
-| Last true + greedy | Magnetic Force Between Two Balls (1552) | Planned |
+| Last true + greedy | [Magnetic Force Between Two Balls (1552)](problem-walkthrough.md#4-magnetic-force-between-two-balls) | Guided; greedy helper revision and Java pending |
 | First true + adjacency | Minimum Days to Make Bouquets (1482) | Optional |
 | Minimize maximum | Split Array Largest Sum (410) | Optional |
 
