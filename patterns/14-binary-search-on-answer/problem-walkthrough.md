@@ -104,3 +104,69 @@ function isFeasible(piles, speed, h):
 **Complexity:** `O(n log(M + 1))` time (commonly `O(n log M)`), `O(1)` auxiliary space, where `n` is the number of piles and `M = max(piles)`. Finding the maximum costs `O(n)`, and each binary search iteration performs a linear feasibility check.
 
 **Strong articulation:** “I binary search the eating speed from one to the largest pile size. For each candidate, I sum the required whole hours per pile. Since increasing speed cannot increase the required hours, I record feasible speeds and search left for the minimum feasible speed.”
+
+## 3. Capacity to Ship Packages Within D Days
+
+**Problem:** Given positive package weights `weights` and a limit of `days` days, return the minimum ship capacity that allows every package to be shipped within that limit. Packages must be shipped in their original order, cannot be split, and their combined daily weight cannot exceed the capacity. See [LeetCode 1011](https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/).
+
+Example:
+
+```text
+weights = [3, 2, 2, 4, 1, 4]
+days = 3
+answer = 6
+
+Day 1: [3, 2] -> 5
+Day 2: [2, 4] -> 6
+Day 3: [1, 4] -> 5
+
+weights = [1, 2, 3]
+days = 1
+answer = 6
+```
+
+Search capacities from `max(weights)` to `sum(weights)`: the ship must carry the heaviest package, and the total weight can be shipped in one day. For a candidate capacity, greedily load the longest consecutive prefix that fits each day. This reaches at least as far after each day as any other valid schedule, minimizing the required days. When the next package would exceed capacity, start a new day and load that package there.
+
+A capacity is feasible if `requiredDays <= days`. Any feasible schedule remains valid at a larger capacity, so feasibility is monotonic (first true). Binary search chooses which capacity to test; greedy traversal determines its feasibility.
+
+**Invariant:** Before each binary search iteration, `result` is the smallest feasible capacity recorded so far, and any smaller feasible capacity lies within `[low, high]`. In the helper, `currentWeight` is the weight loaded on the current day, and `requiredDays` counts days opened so far.
+
+**Pseudocode:**
+
+```text
+function shipWithinDays(weights, days):
+    low = max(weights)
+    high = sum(weights)
+    result = high
+
+    while low <= high:
+        mid = low + (high - low) / 2
+
+        if isFeasible(weights, mid, days):
+            result = mid
+            high = mid - 1
+        else:
+            low = mid + 1
+
+    return result
+
+
+function isFeasible(weights, capacity, days):
+    requiredDays = 1
+    currentWeight = 0
+
+    for weight in weights:
+        if currentWeight + weight > capacity:
+            requiredDays++
+            currentWeight = 0
+
+        currentWeight += weight
+
+    return requiredDays <= days
+```
+
+**Java implementation:** [CapacityToShipPackagesWithinDDays.java](CapacityToShipPackagesWithinDDays.java) — placeholder for independent practice.
+
+**Complexity:** `O(n log(S - M + 2))` time and `O(1)` auxiliary space, where `n` is the number of packages, `S = sum(weights)` and `M = max(weights)`. Computing the bounds takes `O(n)`; each binary search iteration uses a linear greedy feasibility check.
+
+**Strong articulation:** “I binary search capacities between the heaviest package and the total weight. For each candidate, I greedily load as many consecutive packages as possible each day. If all packages fit within the allowed days, I record the capacity and search left; otherwise I search right.”
