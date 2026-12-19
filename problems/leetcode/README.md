@@ -30,3 +30,4 @@ Conventions:
 | 503 | Next Greater Element II | Medium | Monotonic Stack | Reasoning completed; reference added | [Java](0503-next-greater-element-ii/Solution.java) · [Notes](0503-next-greater-element-ii/README.md) | 2026-09-23 |
 | 739 | Daily Temperatures | Medium | Monotonic Stack | Reviewed implementation; revision pending | [Java](0739-daily-temperatures/Solution.java) · [Notes](0739-daily-temperatures/README.md) | 2026-09-23 |
 | 901 | Online Stock Span | Medium | Monotonic Stack | Batch reasoning covered; online reference added | [Java](0901-online-stock-span/StockSpanner.java) · [Notes](0901-online-stock-span/README.md) | 2026-09-23 |
+| 277 | Find the Celebrity | Medium | Greedy Candidate Elimination | Guided solution; revision pending | [Java](0277-find-the-celebrity/Solution.java) · [Notes](0277-find-the-celebrity/README.md) | 2026-12-19 |
