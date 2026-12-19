@@ -19,11 +19,9 @@ A compact foundation-first learning track for Java DSA interviews. It builds on 
 |---|---|---|
 | 01 — [Graph Fundamentals](graph-fundamentals.md) | Types, tree vs. graph, representations, adjacency-list construction, Java and complexity | Covered; notes for review |
 | 02 — [Depth-First Search (DFS)](dfs.md) | Recursive intuition, visited set, pseudocode, Java, visual dry run, complexity and iterative DFS trade-offs | Covered; notes for review |
-| 03 — Breadth-First Search (BFS) | Queue, visited timing, level traversal, shortest paths in unweighted graphs, pseudocode, Java and complexity | Next |
+| 03 — [Breadth-First Search (BFS)](bfs.md) | Queue, visited timing, level traversal, shortest paths in unweighted graphs, pseudocode, Java and complexity | Covered; notes for review |
 
-The BFS file (`bfs.md`) will be added after the lesson and review.
-
-**Progress:** 2 of 3 foundational topics covered. Problem-solving exercises have not yet started.
+**Progress:** 3 of 3 foundational topics covered. Problem-solving exercises have not yet started.
 
 ## Learning workflow
 

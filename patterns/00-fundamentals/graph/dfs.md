@@ -201,4 +201,4 @@ For our current interview roadmap, we understand the iterative concept but defer
 
 **Interview articulation:** I mark the current vertex as visited, recursively explore each neighbour from the adjacency list, and rely on the call stack to backtrack. A shared visited set prevents cycles and duplicate processing.
 
-[Back to graph learning roadmap](README.md) · Next: BFS fundamentals (planned).
+[Back to graph learning roadmap](README.md) · [Next: Breadth-First Search (BFS)](bfs.md).
