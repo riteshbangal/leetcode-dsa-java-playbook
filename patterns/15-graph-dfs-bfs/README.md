@@ -4,7 +4,7 @@ Explore vertices and edges systematically using either depth-first search (DFS) 
 
 For graph representations and traversal templates, see [Graph Foundations](../00-fundamentals/graph/README.md). For problem definitions, examples and pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-**Priority:** Mandatory | **Progress:** 1/5 core problems covered (guided reasoning and complexity; independent Java pending).
+**Priority:** Mandatory | **Progress:** 2/5 core problems covered (guided reasoning and complexity; independent Java pending).
 
 ## 1. Core Mental Model
 
@@ -56,7 +56,7 @@ Stop when the objective is met or traversal is exhausted
 | Variation | Problem | Status |
 | --- | --- | --- |
 | Reachability | [Find if Path Exists in Graph (1971)](problem-walkthrough.md#1-find-if-path-exists-in-graph) | Guided; Java pending |
-| Connected components | [Number of Provinces (547)](https://leetcode.com/problems/number-of-provinces/) | Planned |
+| Connected components | [Number of Provinces (547)](problem-walkthrough.md#2-number-of-provinces) | Guided; Java pending |
 | Implicit grid graph | [Number of Islands (200)](https://leetcode.com/problems/number-of-islands/) | Planned |
 | Graph traversal + mapping | [Clone Graph (133)](https://leetcode.com/problems/clone-graph/) | Planned |
 | Multi-source BFS | [Rotting Oranges (994)](https://leetcode.com/problems/rotting-oranges/) | Planned |
