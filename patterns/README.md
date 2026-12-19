@@ -2,6 +2,12 @@
 
 The single place to track pattern coverage, learning status, revision needs and recursion dependencies. For the target curriculum without progress tracking, see the [roadmap](../ROADMAP.md).
 
+## Structured learning path
+
+<p align="center">
+  <a href="../assets/structured-dsa-path.webp"><img src="../assets/structured-dsa-path.webp" alt="Structured DSA Path: seven learning phases, optional patterns, and daily practice workflow" width="720"></a>
+</p>
+
 ## Progress overview
 
 | Scope | Core complete | Remaining | Coverage |
