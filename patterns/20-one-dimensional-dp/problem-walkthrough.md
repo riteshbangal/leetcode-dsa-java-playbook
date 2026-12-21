@@ -90,3 +90,92 @@ function climbStairs(n):
 Constant work per state, assuming expected constant-time HashMap operations.
 
 **Strong articulation:** “The final move comes from either the previous stair or two stairs earlier. These cases are disjoint, so I add their counts. I start with one and two ways for stairs one and two, then compute each subsequent count using only the two latest results: O(n) time and O(1) auxiliary space.”
+
+## 2. House Robber
+
+**Problem:** Maximize the money robbed from a row of houses without robbing adjacent houses. See [LeetCode 198](https://leetcode.com/problems/house-robber/).
+
+- **Input:** Array `nums` of nonnegative amounts (at least one house).
+- **Rule:** No two adjacent houses can be robbed.
+- **Output:** Maximum total money obtainable.
+
+**Examples:**
+
+```text
+nums = [1,2,3,1]   → 4  (1 + 3)
+nums = [2,7,9,3,1] → 12 (2 + 9 + 1)
+nums = [2,1,1,2]   → 4  (2 + 2, mixed index parity)
+```
+
+**Recognition:** At each house, decide whether to take or skip it. Greedily choosing the largest amount can fail: in `[2,3,2]`, choosing 3 prevents taking both 2s. Restricting the selection to even or odd indices can also miss the optimum.
+
+| Component | Definition |
+| --- | --- |
+| State | `dp[i]` = maximum money obtainable from houses 0 through i, inclusive |
+| Take house i | `nums[i] + dp[i - 2]` |
+| Skip house i | `dp[i - 1]` |
+| Recurrence | `dp[i] = max(nums[i] + dp[i - 2], dp[i - 1])`, i >= 2 |
+| Base cases | `dp[0] = nums[0]`, `dp[1] = max(nums[0], nums[1])` (if n >= 2) |
+| Answer | `dp[n - 1]` |
+
+The take and skip cases cover every valid solution. Taking house i excludes its neighbor; skipping it leaves the previous prefix unchanged. Both cases reuse the best results of smaller prefixes.
+
+### Approach 1 — Bottom-up DP (tabulation)
+
+**Invariant:** Before iteration i, every state from 0 through i - 1 stores the optimal result for its prefix.
+
+**Pseudocode:**
+
+```text
+function rob(nums):
+    n = nums.length
+    if n == 1:
+        return nums[0]
+
+    dp = new array of size n
+    dp[0] = nums[0]
+    dp[1] = max(dp[0], nums[1])
+
+    for i = 2 to n - 1:
+        dp[i] = max(dp[i - 2] + nums[i], dp[i - 1])
+
+    return dp[n - 1]
+```
+
+### Approach 2 — Bottom-up DP (space optimized)
+
+Only the two preceding states are needed; no DP array is required.
+
+**Invariant:** Before iteration i, `previous = dp[i - 2]` and `current = dp[i - 1]`.
+
+**Pseudocode:**
+
+```text
+function rob(nums):
+    n = nums.length
+    if n == 1:
+        return nums[0]
+
+    previous = nums[0]
+    current = max(nums[0], nums[1])
+
+    for i = 2 to n - 1:
+        next = max(previous + nums[i], current)
+        previous = current
+        current = next
+
+    return current
+```
+
+Compute `next` before updating either dependency. Return `current`, not an array entry.
+
+**Java implementation:** [HouseRobber.java](HouseRobber.java) — placeholder for independent practice (prefer Approach 2).
+
+**Complexity:**
+
+| Approach | Time | Auxiliary space |
+| --- | --- | --- |
+| Bottom-up table | O(n) | O(n) |
+| Bottom-up rolling variables | O(n) | O(1) |
+
+**Strong articulation:** “At house i, I either rob it and add the best result through house i - 2, or skip it and retain the best result through house i - 1. I take the maximum of those alternatives. Since the recurrence depends on only two previous states, I can solve it in O(n) time and O(1) auxiliary space.”
