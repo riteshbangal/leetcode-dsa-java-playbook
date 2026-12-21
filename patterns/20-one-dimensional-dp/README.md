@@ -4,7 +4,7 @@ Solve a problem by defining reusable subproblems indexed by a single independent
 
 For the foundations, see [Understanding DP](../00-fundamentals/dynamic-programming/01-understanding-dynamic-programming.md) and [DP State and Implementation](../00-fundamentals/dynamic-programming/02-dp-state-and-implementation.md). For examples and pseudocode, see [Problem Walkthrough](problem-walkthrough.md).
 
-**Priority:** Mandatory | **Progress:** 2/5 core problems covered (guided reasoning and pseudocode; independent Java pending).
+**Priority:** Mandatory | **Progress:** 3/5 core problems covered (guided reasoning and pseudocode; independent Java pending).
 
 ## 1. Core Mental Model
 
@@ -57,7 +57,7 @@ One-dimensional refers to the state definition, not the number of loops or the a
 | --- | --- | --- |
 | Counting; fixed dependencies | [Climbing Stairs (70)](problem-walkthrough.md#1-climbing-stairs) | Mandatory; guided, Java pending |
 | Take / skip | [House Robber (198)](problem-walkthrough.md#2-house-robber) | Mandatory; guided, Java pending |
-| Minimum cost | [Min Cost Climbing Stairs (746)](https://leetcode.com/problems/min-cost-climbing-stairs/) | Mandatory; planned |
+| Minimum cost | [Min Cost Climbing Stairs (746)](problem-walkthrough.md#3-min-cost-climbing-stairs) | Mandatory; guided, Java pending |
 | Unbounded choices | [Coin Change (322)](https://leetcode.com/problems/coin-change/) | Mandatory; planned |
 | Sequence-ending state | [Longest Increasing Subsequence (300)](https://leetcode.com/problems/longest-increasing-subsequence/) | Mandatory; planned |
 | Circular dependency | [House Robber II (213)](https://leetcode.com/problems/house-robber-ii/) | Optional |
@@ -73,7 +73,7 @@ For bottom-up DP, every dependency used by a transition must already be computed
 
 For Climbing Stairs, before computing stair i, `previous` stores ways(i - 2) and `current` stores ways(i - 1). Updating both after computing the sum preserves this invariant.
 
-House Robber uses the same rolling dependency structure: `previous = dp[i - 2]`, `current = dp[i - 1]`, but computes the maximum of taking or skipping house i instead of adding counts.
+House Robber and Min Cost Climbing Stairs use the same rolling dependency structure: `previous = dp[i - 2]`, `current = dp[i - 1]`. Their transitions and return values differ because their states represent different subproblems.
 
 ## 5. Java Tools and Reusable Idioms
 
@@ -97,7 +97,7 @@ Time = total work over computed states, including transition and lookup costs. W
 | Tabulation | O(n) | O(n) table |
 | Space-optimized tabulation | O(n) | O(1) |
 
-House Robber likewise takes O(n) time with O(n) auxiliary space for tabulation or O(1) with rolling variables.
+House Robber and Min Cost Climbing Stairs likewise take O(n) time with O(n) auxiliary space for tabulation or O(1) with rolling variables.
 
 Assumes constant-time arithmetic and expected constant-time HashMap operations. A one-dimensional DP is not necessarily linear-time or constant-space.
 
@@ -112,6 +112,8 @@ Assumes constant-time arithmetic and expected constant-time HashMap operations. 
 | Restrict House Robber to odd or even indices | Compare taking and skipping each house; the best selection may mix parities. |
 | Assume dp[i] must include house i | House Robber's state is the best result over the prefix, whether or not house i is robbed. |
 | Access dp[1] for a single house | Handle n = 1 before initializing the second state. |
+| Treat Min Cost Climbing Stairs as take/skip | Reaching stair i requires paying `cost[i]` regardless of the preceding stair. |
+| Return the last stair's cost only | The top is reachable from either of the last two stairs; return their minimum total cost. |
 | Recompute an already cached state | Check the memo before recursing. |
 | Overwrite a dependency prematurely | Compute the new result, then update rolling variables. |
 | Assume all DP can use O(1) space | Check which earlier states are required in future transitions. |
@@ -124,4 +126,5 @@ Assumes constant-time arithmetic and expected constant-time HashMap operations. 
 - [ ] Dry-run the rolling variables and test n = 1, 2 and 3.
 - [ ] Derive House Robber's take/skip recurrence and implement both bottom-up variants.
 - [ ] Test House Robber with one house and a mixed-parity optimal selection.
+- [ ] Derive Min Cost Climbing Stairs' recurrence and explain why its base cases and return value differ from House Robber.
 - [ ] Explain time and auxiliary space, including the recursion stack.

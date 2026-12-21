@@ -179,3 +179,92 @@ Compute `next` before updating either dependency. Return `current`, not an array
 | Bottom-up rolling variables | O(n) | O(1) |
 
 **Strong articulation:** “At house i, I either rob it and add the best result through house i - 2, or skip it and retain the best result through house i - 1. I take the maximum of those alternatives. Since the recurrence depends on only two previous states, I can solve it in O(n) time and O(1) auxiliary space.”
+
+## 3. Min Cost Climbing Stairs
+
+**Problem:** Find the minimum total cost to reach the top of a staircase. See [LeetCode 746](https://leetcode.com/problems/min-cost-climbing-stairs/).
+
+- **Input:** Array `cost` of nonnegative stair costs (at least two stairs).
+- **Rules:** Start at index 0 or 1. After paying the current stair's cost, climb one or two steps. The top is at index n, beyond the last stair, with no additional cost.
+- **Output:** Minimum total cost to reach the top.
+
+**Examples:**
+
+```text
+cost = [10,15,20]   → 15 (index 1 → TOP)
+cost = [10,15,20,5] → 20 (index 1 → 3 → TOP)
+cost = [5,2]        → 2  (index 1 → TOP)
+```
+
+**Recognition:** Every stair i can be reached from i - 1 or i - 2. Choose the cheaper preceding path and pay the current stair's cost. Unlike House Robber, consecutive indices are allowed, but jumping more than two steps is not.
+
+| Component | Definition |
+| --- | --- |
+| State | `dp[i]` = minimum total cost to reach stair i and pay its cost |
+| Base cases | `dp[0] = cost[0]`, `dp[1] = cost[1]` |
+| Recurrence | `dp[i] = cost[i] + min(dp[i - 1], dp[i - 2])`, i >= 2 |
+| Answer | `min(dp[n - 1], dp[n - 2])` |
+
+Starting directly at either of the first two stairs is allowed. The top can be reached from either of the last two stairs without paying an additional cost.
+
+**Comparison with House Robber:**
+
+| Component | House Robber | Min Cost Climbing Stairs |
+| --- | --- | --- |
+| State | Best result over prefix 0..i | Minimum cost ending at i (including its cost) |
+| Transition | `max(nums[i] + dp[i - 2], dp[i - 1])` | `cost[i] + min(dp[i - 2], dp[i - 1])` |
+| Answer | `dp[n - 1]` | `min(dp[n - 2], dp[n - 1])` |
+
+Same dependency structure, different state meaning and decision rules.
+
+### Approach 1 — Bottom-up DP (tabulation)
+
+**Invariant:** Before iteration i, every state from 0 through i - 1 stores the minimum cost of reaching and paying for that stair.
+
+**Pseudocode:**
+
+```text
+function minCostClimbingStairs(cost):
+    n = cost.length
+    dp = new array of size n
+    dp[0] = cost[0]
+    dp[1] = cost[1]
+
+    for i = 2 to n - 1:
+        dp[i] = cost[i] + min(dp[i - 2], dp[i - 1])
+
+    return min(dp[n - 2], dp[n - 1])
+```
+
+### Approach 2 — Bottom-up DP (space optimized)
+
+Only the two preceding states are needed.
+
+**Invariant:** Before iteration i, `previous = dp[i - 2]` and `current = dp[i - 1]`.
+
+**Pseudocode:**
+
+```text
+function minCostClimbingStairs(cost):
+    n = cost.length
+    previous = cost[0]
+    current = cost[1]
+
+    for i = 2 to n - 1:
+        next = cost[i] + min(previous, current)
+        previous = current
+        current = next
+
+    return min(previous, current)
+```
+
+**Java implementation:** [MinCostClimbingStairs.java](MinCostClimbingStairs.java) — placeholder for independent practice (prefer Approach 2).
+
+**Complexity:**
+
+| Approach | Time | Auxiliary space |
+| --- | --- | --- |
+| Bottom-up table | O(n) | O(n) |
+| Bottom-up rolling variables | O(n) | O(1) |
+
+**Strong articulation:** “To reach stair i, I must come from one of the previous two stairs and pay the current cost. I add it to the cheaper of those two optimal subproblem results. Since the top is reachable from either of the last two stairs, I return their minimum. Tracking only the two latest states gives O(n) time and O(1) auxiliary space.”
