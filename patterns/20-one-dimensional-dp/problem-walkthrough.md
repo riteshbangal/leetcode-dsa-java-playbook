@@ -268,3 +268,104 @@ function minCostClimbingStairs(cost):
 | Bottom-up rolling variables | O(n) | O(1) |
 
 **Strong articulation:** “To reach stair i, I must come from one of the previous two stairs and pay the current cost. I add it to the cheaper of those two optimal subproblem results. Since the top is reachable from either of the last two stairs, I return their minimum. Tracking only the two latest states gives O(n) time and O(1) auxiliary space.”
+
+## 4. Coin Change
+
+**Problem:** Find the minimum number of coins required to make an exact target amount. See [LeetCode 322](https://leetcode.com/problems/coin-change/).
+
+- **Input:** Positive integer denominations `coins` and nonnegative target `amount`.
+- **Rules:** Each denomination can be used unlimited times.
+- **Output:** Minimum number of coins, or -1 if impossible.
+
+**Examples:**
+
+```text
+coins = [1,2,5], amount = 11 → 3 (5 + 5 + 1)
+coins = [1,3,4], amount = 6  → 2 (3 + 3)
+coins = [2], amount = 3      → -1
+coins = [2], amount = 0      → 0
+```
+
+**Recognition:** Greedy fails for [1,3,4] and target 6: selecting 4 first needs three coins (4 + 1 + 1), whereas 3 + 3 needs two. Instead, compare every affordable coin and reuse the optimal result for the remaining amount.
+
+| Component | Definition |
+| --- | --- |
+| State | `dp[i]` = minimum number of coins needed to make amount i exactly |
+| Base case | `dp[0] = 0` |
+| Initialization | All other states are infinity (unreachable until proven otherwise) |
+| Recurrence | `dp[i] = min(1 + dp[i - coin])` over all coins <= i |
+| Answer | `dp[amount]`, or -1 if unreachable |
+
+The index is the target amount; the value is the coin count. The additional 1 counts the selected coin, not its denomination. Equality is allowed: if coin equals i, the remaining amount is zero. Positive denominations ensure all dependencies are smaller amounts.
+
+### Approach — Bottom-up DP (tabulation)
+
+**Invariant:** Before computing amount i, all smaller amounts have their optimal coin counts or an unreachable marker. Every solution for i uses some affordable coin, leaving a smaller subproblem. Taking the minimum across these alternatives yields the optimum.
+
+**Pseudocode:**
+
+```text
+function coinChange(coins, amount):
+    dp = new array of size amount + 1
+    fill dp with infinity
+    dp[0] = 0
+
+    for i = 1 to amount:
+        for coin in coins:
+            if coin <= i:
+                dp[i] = min(dp[i], 1 + dp[i - coin])
+
+    if dp[amount] == infinity:
+        return -1
+
+    return dp[amount]
+```
+
+The outer loop builds the DP array; the inner loop evaluates denominations, not every previous index.
+
+### Dry run
+
+For coins = [1,2,5], amount = 3, initialize dp = [0, ∞, ∞, ∞].
+
+| Amount | Coin 1 | Coin 2 | Coin 5 | Final dp[i] |
+| --- | --- | --- | --- | --- |
+| 1 | 1 + dp[0] = 1 | Skip | Skip | 1 |
+| 2 | 1 + dp[1] = 2 | 1 + dp[0] = 1 | Skip | 1 |
+| 3 | 1 + dp[2] = 2 | 1 + dp[1] = 2 | Skip | 2 |
+
+For the same coins and amount = 11:
+
+| Amount | Coin 1 candidate | Coin 2 candidate | Coin 5 candidate | Minimum |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | — | — | 1 |
+| 2 | 2 | 1 | — | 1 |
+| 3 | 2 | 2 | — | 2 |
+| 4 | 3 | 2 | — | 2 |
+| 5 | 3 | 3 | 1 | 1 |
+| 6 | 2 | 3 | 2 | 2 |
+| 7 | 3 | 2 | 2 | 2 |
+| 8 | 3 | 3 | 3 | 3 |
+| 9 | 4 | 3 | 3 | 3 |
+| 10 | 4 | 4 | 2 | 2 |
+| 11 | 3 | 4 | 3 | 3 |
+
+```text
+Index: 0 1 2 3 4 5 6 7 8 9 10 11
+DP:    0 1 1 2 2 1 2 2 3 3  2  3
+```
+
+Answer: 3 coins. For coins = [2], amount = 3, the final array is [0, ∞, 1, ∞]; return -1.
+
+**Java implementation:** [CoinChange.java](CoinChange.java) — placeholder for independent practice.
+
+**Java initialization:** Use `Arrays.fill(dp, amount + 1)` (import java.util.Arrays), then set `dp[0] = 0`. A reachable amount cannot need more coins than the amount itself because denominations are positive integers. Therefore amount + 1 is a safe unreachable marker under the problem constraints, unlike Integer.MAX_VALUE which can overflow when adding 1. Zero initialization would incorrectly win every minimum comparison. Return -1 if the final state still equals the marker.
+
+**Complexity:** A = target amount, n = number of denominations.
+
+| Approach | Time | Auxiliary space |
+| --- | --- | --- |
+| Bottom-up table | O(A × n) | O(A) |
+
+Initialization takes O(A) time. Dependencies vary with the denominations, so the two-variable optimization from earlier problems does not generally apply.
+
+**Strong articulation:** “I define dp[i] as the minimum coin count for amount i. Starting with dp[0] = 0, I compute each amount in increasing order by trying every affordable coin and adding one to the optimal count for the remaining amount. I retain the minimum and return -1 if the target remains unreachable. This takes O(A × n) time and O(A) auxiliary space.”
