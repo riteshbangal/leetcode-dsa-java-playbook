@@ -369,3 +369,84 @@ Answer: 3 coins. For coins = [2], amount = 3, the final array is [0, ∞, 1, ∞
 Initialization takes O(A) time. Dependencies vary with the denominations, so the two-variable optimization from earlier problems does not generally apply.
 
 **Strong articulation:** “I define dp[i] as the minimum coin count for amount i. Starting with dp[0] = 0, I compute each amount in increasing order by trying every affordable coin and adding one to the optimal count for the remaining amount. I retain the minimum and return -1 if the target remains unreachable. This takes O(A × n) time and O(A) auxiliary space.”
+
+## 5. Longest Increasing Subsequence
+
+**Problem:** Find the length of the longest strictly increasing subsequence. See [LeetCode 300](https://leetcode.com/problems/longest-increasing-subsequence/).
+
+- **Input:** Non-empty integer array `nums`.
+- **Rules:** Preserve relative order; elements need not be contiguous. Each selected value must be strictly greater than the preceding selected value.
+- **Output:** Maximum subsequence length.
+
+**Examples:**
+
+```text
+nums = [10,9,2,5,3,7,101,18] → 4 (2,3,7,101)
+nums = [3,1,2,5,4]           → 3 (1,2,4)
+nums = [7,7,7,7]             → 1
+```
+
+**Recognition:** Sliding Window requires contiguous elements. A single running subsequence or choosing the next larger value greedily can miss better alternatives: [1,5,2,3,4] gives length 2 if 5 is selected immediately, versus 4 by skipping it. DP reuses optimal subsequences ending at earlier compatible positions.
+
+| Component | Definition |
+| --- | --- |
+| State | `dp[i]` = length of the longest increasing subsequence ending exactly at index i |
+| Base case | Initialize every state to 1 (singleton subsequence) |
+| Recurrence | For each j < i with nums[j] < nums[i], update `dp[i] = max(dp[i], dp[j] + 1)` |
+| Answer | Maximum of all DP states |
+
+The index is the original array position, not its value. Every non-singleton increasing subsequence ending at i has a smaller predecessor j. Extending the optimal subsequence ending at each eligible j and taking the maximum covers all possibilities.
+
+### Approach — Bottom-up DP (tabulation)
+
+**Invariant:** Before iteration i, every earlier state stores the optimal length ending exactly at that index. The running maximum stores the best length among processed states.
+
+**Pseudocode:**
+
+```text
+function lengthOfLIS(nums):
+    n = nums.length
+    dp = new array of size n
+    fill dp with 1
+
+    maxLength = 1
+
+    for i = 1 to n - 1:
+        for j = 0 to i - 1:
+            if nums[j] < nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+
+        maxLength = max(maxLength, dp[i])
+
+    return maxLength
+```
+
+### Dry run and counterexamples
+
+For nums = [3,1,2,5,4]:
+
+| Index | Value | Best valid predecessor index | dp[i] |
+| --- | --- | --- | --- |
+| 0 | 3 | None | 1 |
+| 1 | 1 | None | 1 |
+| 2 | 2 | 1 | 2 |
+| 3 | 5 | 2 | 3 |
+| 4 | 4 | 2 | 3 |
+
+At index 4, skip value 5 and extend the subsequence ending at value 2. Answer: 3.
+
+- **Adjacent-only with carry-forward fails:** For [3,5,1,2], carrying forward the previous length when the value decreases produces [1,2,2,3]. The correct DP is [1,2,1,2], answer 2. Carrying forward falsely treats [3,5] as ending at 1.
+- **Nearest smaller predecessor fails:** For [1,2,3,0,4], the nearest smaller predecessor of 4 is 0, whose DP value is 1. Extending from 3 instead yields length 4.
+- **Returning the final state fails:** For [1,2,3,4,0], DP is [1,2,3,4,1]. Return 4, not 1.
+
+**Java implementation:** [LongestIncreasingSubsequence.java](LongestIncreasingSubsequence.java) — placeholder for independent practice. Use `Arrays.fill(dp, 1)` to initialize singleton states.
+
+**Complexity:**
+
+| Approach | Time | Auxiliary space |
+| --- | --- | --- |
+| Bottom-up table | O(n²) | O(n) |
+
+The inner loop performs n(n - 1)/2 comparisons in total. Earlier states may be needed at arbitrary indices, so the two-variable rolling optimization does not apply. An O(n log n) Greedy + Binary Search approach exists but is deferred.
+
+**Strong articulation:** “I define dp[i] as the longest increasing subsequence ending exactly at index i. Every element starts with length one. I examine all earlier smaller elements and extend the best compatible subsequence by one. Since the optimal subsequence can end anywhere, I return the maximum across all states. This takes O(n²) time and O(n) auxiliary space.”
