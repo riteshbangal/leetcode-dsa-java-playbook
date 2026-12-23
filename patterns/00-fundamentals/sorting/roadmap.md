@@ -2,10 +2,10 @@
 
 [Sorting Fundamentals](README.md)
 
-**Core lessons completed: 6 / 8 (75%)**
+**Core lessons completed: 7 / 8 (87.5%)**
 
 ```text
-[████████████░░░░]  75%
+[██████████████░░]  87.5%
 ```
 
 | Algorithm | Priority | Status |
@@ -16,8 +16,8 @@
 | [Merge Sort](merge-sort.md) | Essential | Completed; notes committed |
 | [Quick Sort](quick-sort.md) | Essential | Completed; notes committed |
 | [Heap Sort](heap-sort.md) | Recommended | Covered; revisit needed |
-| Counting Sort | Recommended | Next |
-| Radix Sort | Optional | Planned |
+| [Counting Sort](counting-sort.md) | Recommended | Completed; notes committed |
+| Radix Sort | Optional | Next |
 
 ## Java sorting
 
