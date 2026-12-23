@@ -2,18 +2,18 @@
 
 [Sorting Fundamentals](README.md)
 
-**Core lessons completed: 2 / 8 (25%)**
+**Core lessons completed: 3 / 8 (37.5%)**
 
 ```text
-[████░░░░░░░░░░░░]  25%
+[██████░░░░░░░░░░]  37.5%
 ```
 
 | Algorithm | Priority | Status |
 | --- | --- | --- |
 | [Bubble Sort](bubble-sort.md) | Foundational | Completed; notes committed |
 | [Selection Sort](selection-sort.md) | Foundational | Completed; notes committed |
-| Insertion Sort | Foundational | Next |
-| Merge Sort | Essential | Planned |
+| [Insertion Sort](insertion-sort.md) | Foundational | Completed; notes committed |
+| Merge Sort | Essential | Next |
 | Quick Sort | Essential | Planned |
 | Heap Sort | Recommended | Planned |
 | Counting Sort | Recommended | Planned |
