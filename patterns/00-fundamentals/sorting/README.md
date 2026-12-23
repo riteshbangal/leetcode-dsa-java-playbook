@@ -55,7 +55,8 @@ Original array                    Original array
  Same array
 ```
 
-- **Strictly in-place:** O(1) auxiliary space.
+- **In-place (conventional array sorting):** Modify the original array without allocating another array, using constant extra storage for the local rearrangement. Recursive stack space is reported separately.
+- **Strictly in-place:** O(1) total auxiliary space, including the recursion stack.
 - Count recursive stack frames too when stating space complexity.
 
 ### Stable → Relative order of equal keys
@@ -81,7 +82,7 @@ Nearly sorted   [1, 2, 4, 3, 5]   ███████      7 comparisons
 Reverse sorted  [5, 4, 3, 2, 1]   ██████████  10 comparisons
 ```
 
-An adaptive sort can do less work on ordered inputs. It does not guarantee fast execution for every nearly sorted input.
+Ask: does the algorithm perform less work when the input is already or nearly sorted? Adaptivity is about exploiting existing order, not whether elements move. An adaptive sort can do less work on ordered inputs. It does not guarantee fast execution for every nearly sorted input.
 
 ## 3. Algorithm comparison
 
@@ -93,7 +94,7 @@ An adaptive sort can do less work on ordered inputs. It does not guarantee fast 
 | Selection Sort | Find minimum → place at the front |
 | Insertion Sort | Insert next element into sorted prefix |
 | Merge Sort | Split → sort → merge |
-| Quick Sort | Pivot → partition → sort partitions |
+| [Quick Sort](quick-sort.md) | Pivot → partition → sort partitions |
 | Heap Sort | Heapify → repeatedly extract maximum |
 | Counting Sort | Count frequencies → place keys |
 | Radix Sort | Sort digit by digit |
@@ -115,7 +116,7 @@ An adaptive sort can do less work on ordered inputs. It does not guarantee fast 
 
 ### Properties
 
-| Algorithm | In-place² | Stable | Adaptive |
+| Algorithm | Strictly in-place² | Stable | Adaptive |
 | --- | :---: | :---: | :---: |
 | Bubble (optimized) | ✓ | ✓ | ✓ |
 | Selection | ✓ | ✗ | ✗ |
@@ -130,7 +131,7 @@ An adaptive sort can do less work on ordered inputs. It does not guarantee fast 
 >
 > ¹ Conventional distinct-key Heap Sort analysis; some implementations run faster on all-equal input.
 >
-> ² Strict O(1) auxiliary memory: Quick Sort partitions in the original array but uses a recursion stack.
+> ² Strict O(1) auxiliary memory: Quick Sort is conventionally in-place because it partitions in the original array without allocating another array, but is not strictly in-place because it uses a recursion stack.
 
 ## 4. Sorting in DSA
 
