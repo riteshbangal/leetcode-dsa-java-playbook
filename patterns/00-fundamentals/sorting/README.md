@@ -2,7 +2,7 @@
 
 > **Sort:** Rearrange elements according to a defined order without adding or removing elements.
 
-[Algorithm comparison](#algorithm-comparison) · [DSA applications](#sorting-in-dsa) · [Roadmap](roadmap.md)
+[Algorithm comparison](#3-algorithm-comparison) · [DSA applications](#4-sorting-in-dsa) · [Roadmap](roadmap.md)
 
 ## 1. The idea
 
@@ -90,14 +90,14 @@ Ask: does the algorithm perform less work when the input is already or nearly so
 
 | Algorithm | Core idea |
 | --- | --- |
-| [Bubble Sort](bubble-sort.md) | Swap neighbors → largest to the end |
-| Selection Sort | Find minimum → place at the front |
-| Insertion Sort | Insert next element into sorted prefix |
-| Merge Sort | Split → sort → merge |
-| [Quick Sort](quick-sort.md) | Pivot → partition → sort partitions |
-| Heap Sort | Heapify → repeatedly extract maximum |
-| Counting Sort | Count frequencies → place keys |
-| Radix Sort | Sort digit by digit |
+| [Bubble Sort](bubble-sort.md) | Compare and swap out-of-order neighbors. Each pass moves the largest remaining element to the end; shrink the unsorted region and repeat. |
+| [Selection Sort](selection-sort.md) | Scan the unsorted suffix for its minimum index, then swap that element into the first unsorted position. Grow the finalized prefix. |
+| [Insertion Sort](insertion-sort.md) | Save the next element, shift larger elements in the sorted prefix right, and insert it into the gap. Grow the sorted prefix. |
+| [Merge Sort](merge-sort.md) | Split recursively into single-element arrays, then merge sorted halves in order until the entire array is sorted. |
+| [Quick Sort](quick-sort.md) | Choose a pivot, partition smaller keys to its left and greater or equal keys to its right, then recursively sort both sides. |
+| [Heap Sort](heap-sort.md) | Build a Max Heap, swap its root with the last active element, shrink the heap and sift down. Repeat to finalize the sorted suffix. |
+| [Counting Sort](counting-sort.md) | Count each integer using its value (or offset) as a frequency-array index. Scan counters in ascending order and reconstruct the sorted values. |
+| [Radix Sort](radix-sort.md) | Group by units digit, collect buckets in digit order preserving insertion order, then repeat for tens, hundreds and higher digits. |
 
 ### Complexity
 
@@ -109,8 +109,8 @@ Ask: does the algorithm perform less work when the input is already or nearly so
 | Merge | O(n log n) | O(n log n) | O(n log n) | O(n) |
 | Quick | O(n log n) | O(n log n) | O(n²) | O(log n) avg; O(n) worst |
 | Heap | O(n log n)¹ | O(n log n) | O(n log n) | O(1) |
-| Counting | O(n + k) | O(n + k) | O(n + k) | O(n + k) |
-| Radix (LSD) | O(d(n + b)) | O(d(n + b)) | O(d(n + b)) | O(n + b) |
+| Counting (reconstruction) | O(n + k) | O(n + k) | O(n + k) | O(k) |
+| Radix (LSD) | O(n + d(n + b)) | O(n + d(n + b)) | O(n + d(n + b)) | O(n + b) |
 
 `n` = items · `k` = integer key range · `d` = digit passes · `b` = radix
 
@@ -124,10 +124,10 @@ Ask: does the algorithm perform less work when the input is already or nearly so
 | Merge | ✗ | ✓ | ✗ |
 | Quick | ✗² | ✗ | ✗ |
 | Heap | ✓ | ✗ | ✗ |
-| Counting | ✗ | ✓ | ✗ |
+| Counting (reconstruction) | ✗ | Not record-stable | ✗ |
 | Radix (LSD) | ✗ | ✓ | ✗ |
 
-> **Assumptions:** Common array implementations: standard top-down Merge Sort (no early merge skipping), recursive Quick Sort (randomized pivot for expected performance), iterative Heap Sort, stable output-array Counting Sort and stable LSD Radix Sort. Equal-key handling can change stability.
+> **Assumptions:** Common array implementations: standard top-down Merge Sort (no early merge skipping), recursive Quick Sort (randomized pivot for expected performance), iterative Heap Sort, frequency-reconstruction Counting Sort (stable output-array variant requires O(n + k) auxiliary space) and stable LSD Radix Sort. Equal-key handling can change stability.
 >
 > ¹ Conventional distinct-key Heap Sort analysis; some implementations run faster on all-equal input.
 >
@@ -160,7 +160,9 @@ Input  ──→  Sort  ──→  Exploit ordering  ──→  Result
 
 Use built-in sorting unless implementing the sort is the task. Avoid subtraction-based integer comparators (overflow risk).
 
-Java API reference and comparator examples will be covered separately.
+[Java sorting fundamentals](java-sorting.md) — arrays, lists, comparators and multi-field sorting.
+
+Python sorting fundamentals — notes prepared; repository addition pending.
 
 For any sorting algorithm, explain:
 - **Invariant:** What is guaranteed after each step?

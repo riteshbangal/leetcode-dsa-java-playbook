@@ -1,11 +1,19 @@
 # Radix Sort
 
-[Sorting Fundamentals](README.md) | [Learning Roadmap](roadmap.md)
+[Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
 **Priority:** Optional  
 **Status:** HashMap-based approach covered; revisit array-based stable Counting Sort implementation.
 
-## 1. Intuition
+> **Intuition:** Start with the units digit. Group numbers into digit buckets 0–9, collect the buckets in ascending order while preserving insertion order, and repeat for tens, hundreds and higher digits until the maximum value has no digits left. Stable passes preserve earlier digit ordering, producing a fully sorted array.
+
+| Best | Average | Worst | Auxiliary space | In-place | Stable | Adaptive |
+| --- | --- | --- | --- | --- | --- | --- |
+| O(n + d(n + b)) | O(n + d(n + b)) | O(n + d(n + b)) | O(n + b) | No | Yes | No |
+
+*HashMap-based LSD variant; n = elements, d = digit passes, b = radix (10). Standard average/amortized map and list costs; all-zero input needs only the initial scan.*
+
+## 1. Visual walkthrough
 
 Radix Sort orders integers digit by digit rather than comparing entire numbers. The least-significant-digit (LSD) variant starts with the units digit and progresses toward the most significant digit. Decimal radix 10 uses ten buckets (0–9); other bases are possible.
 
@@ -121,7 +129,7 @@ public class RadixSort {
 
 The long exponent prevents overflow for int inputs. This implementation assumes non-null input and explicitly rejects negative integers. All-zero input requires no digit passes.
 
-## 5. Complexity
+## 5. Time and space complexity
 
 Let n be the number of elements, b the radix (10 here), and d the number of digit passes.
 
@@ -135,7 +143,7 @@ Let n be the number of elements, b the radix (10 here), and d the number of digi
 
 For fixed base 10 and d >= 1, time is Θ(dn) under standard HashMap and ArrayList assumptions. Existing sorted order does not reduce the number of passes. All-zero input takes Θ(n). The bucket lists store all n values; boxing adds overhead.
 
-## 6. Properties and implementation choices
+## 6. Sorting properties and implementation choices
 
 | Property | LSD Radix Sort with ordered buckets |
 |---|---|

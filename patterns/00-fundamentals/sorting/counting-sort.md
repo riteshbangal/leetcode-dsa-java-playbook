@@ -1,12 +1,18 @@
 # Counting Sort
 
-[Sorting Fundamentals](README.md) | [Learning Roadmap](roadmap.md)
+[Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
 **Priority:** Recommended
 
-Counting Sort is a non-comparison-based sorting algorithm. It counts occurrences of each integer and reconstructs the values in ascending order. It sorts by value, not by frequency.
+> **Intuition:** Find the minimum and maximum integer values, allocate a frequency array for that range, and count each value using its offset as an index. Scan the counters in ascending index order and write each value back as many times as it occurs. No pairwise ordering comparisons are needed; sort by value, not frequency.
 
-## 1. Intuition and dry run
+| Best | Average | Worst | Auxiliary space | In-place | Stable | Adaptive |
+| --- | --- | --- | --- | --- | --- | --- |
+| O(n + k) | O(n + k) | O(n + k) | O(k) | No | Record stability not preserved | No |
+
+*Frequency reconstruction variant; k = max − min + 1. Stable output-array variant uses O(n + k) space.*
+
+## 1. Visual walkthrough
 
 ```text
 nums = [4, 2, 2, 8, 3, 3, 1]
@@ -114,7 +120,7 @@ public void countingSort(int[] nums) {
 
 The long calculation avoids integer overflow in the range. Even a representable range may exceed the JVM array limit or available memory. In production, enforce a practical memory budget or choose another sort before allocation. The method assumes non-null input.
 
-## 5. Complexity and trade-offs
+## 5. Time and space complexity
 
 `n` = number of elements; `k` = number of possible integer values in the allocated range (not maximum frequency).
 

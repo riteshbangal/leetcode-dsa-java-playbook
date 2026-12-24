@@ -2,7 +2,7 @@
 
 [Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
-> **Intuition:** Recursively divide the array into halves, sort each half, and merge the sorted halves.
+> **Intuition:** Recursively split the array into halves until each contains at most one element. Merge pairs of sorted halves by comparing their next available elements and copying them in order. Repeat the merging up the recursion tree until one sorted array remains. The actual sorting happens during merging.
 
 | Best | Average | Worst | Aux. space | In-place | Stable | Adaptive |
 | --- | --- | --- | --- | :---: | :---: | :---: |

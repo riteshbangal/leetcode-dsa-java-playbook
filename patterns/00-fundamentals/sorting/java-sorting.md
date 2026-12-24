@@ -1,6 +1,8 @@
 # Java Sorting Fundamentals
 
-**Goal:** Use Java's built-in sorting APIs confidently in interviews and production code.
+[Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
+
+> **Intuition:** Use the built-in array or list sorting API to order values directly. For objects or custom ordering, define which key comes first using a Comparator; chain comparators for tie-breakers. Implement sorting manually only when the task requires it.
 
 ## 1. Which API should I use?
 

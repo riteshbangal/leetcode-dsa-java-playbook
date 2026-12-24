@@ -2,7 +2,7 @@
 
 [Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
-> **Intuition:** Build a Max Heap in the original array, move its maximum to the end, shrink the active heap and restore its property. Repeat.
+> **Intuition:** Build a Max Heap in the original array so the largest element is at the root. Swap the root with the last active element, exclude that finalized element from the heap, and sift the new root down to restore the Max Heap. Repeat until the entire array is sorted.
 
 **Revision status:** Covered; revisit needed. Practise deriving heapify and the bottom-up build independently.
 

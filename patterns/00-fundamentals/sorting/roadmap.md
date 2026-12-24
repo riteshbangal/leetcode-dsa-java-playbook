@@ -19,12 +19,16 @@
 | [Counting Sort](counting-sort.md) | Recommended | Completed; notes committed |
 | [Radix Sort](radix-sort.md) | Optional | Covered; revisit array-based implementation |
 
-## Java sorting
+## [Java sorting](java-sorting.md)
 
-- [ ] Arrays.sort()
-- [ ] Collections.sort() / List.sort()
-- [ ] Natural and custom comparators
-- [ ] Multi-key sorting and practical applications
+- [x] Arrays.sort()
+- [x] Collections.sort() / List.sort()
+- [x] Natural and custom comparators
+- [x] Multi-key sorting and practical applications
+
+## Python sorting
+
+- [ ] Commit prepared Python sorting notes after review.
 
 ## Learning workflow
 

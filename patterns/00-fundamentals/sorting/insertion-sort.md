@@ -2,7 +2,7 @@
 
 [Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
-> **Intuition:** Insert each new element into the sorted prefix by shifting larger elements one position to the right.
+> **Intuition:** Treat the first element as a sorted prefix. Pick the next element as a key, shift larger elements in the prefix one position right, then insert the key into the gap. Repeat until the prefix covers the whole array, like arranging playing cards in your hand.
 
 | Best | Average | Worst | Aux. space | In-place | Stable | Adaptive |
 | --- | --- | --- | --- | :---: | :---: | :---: |

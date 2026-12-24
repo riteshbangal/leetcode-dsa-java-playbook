@@ -2,7 +2,7 @@
 
 [Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
-> **Intuition:** Compare adjacent elements and swap when they are out of order. Each left-to-right pass moves the largest remaining element to its final position.
+> **Intuition:** Scan the unsorted portion from left to right, comparing neighboring elements and swapping them if they are out of order. Each pass pushes the largest remaining element to its final position at the right. Shrink the unsorted portion and repeat; stop early if a pass makes no swaps.
 
 | Best | Average | Worst | Aux. space | In-place | Stable | Adaptive |
 | --- | --- | --- | --- | :---: | :---: | :---: |

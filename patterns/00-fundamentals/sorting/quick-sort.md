@@ -2,7 +2,7 @@
 
 [Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
-> **Intuition:** Choose a pivot, partition the original array around it, then recursively sort the two remaining ranges. No merge is needed.
+> **Intuition:** Choose a pivot (here, the last element). Partition the original array so smaller elements go to its left and greater or equal elements go to its right. Put the pivot in its final position, then recursively sort both remaining ranges. Unlike Merge Sort, no merging is needed.
 
 | Best | Average | Worst | Auxiliary space | In-place | Stable | Adaptive |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 [Sorting Fundamentals](README.md) · [Roadmap](roadmap.md)
 
-> **Intuition:** Find the minimum element in the unsorted portion and swap it into its final position. Grow the sorted prefix one element at a time.
+> **Intuition:** Start at the first unsorted position. Scan the entire remaining portion to find its minimum, remember its index, then swap it into that position. Move the boundary one step right and repeat. Each pass finalizes one smallest remaining element.
 
 | Best | Average | Worst | Aux. space | In-place | Stable | Adaptive |
 | --- | --- | --- | --- | :---: | :---: | :---: |
