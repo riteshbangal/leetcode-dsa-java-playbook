@@ -26,9 +26,9 @@
 - [x] Natural and custom comparators
 - [x] Multi-key sorting and practical applications
 
-## Python sorting
+## [Python sorting](python-sorting.md)
 
-- [ ] Commit prepared Python sorting notes after review.
+- [x] Built-in sorting, custom keys and multi-field sorting; notes committed.
 
 ## Learning workflow
 

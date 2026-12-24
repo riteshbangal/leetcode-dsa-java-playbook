@@ -162,7 +162,7 @@ Use built-in sorting unless implementing the sort is the task. Avoid subtraction
 
 [Java sorting fundamentals](java-sorting.md) — arrays, lists, comparators and multi-field sorting.
 
-Python sorting fundamentals — notes prepared; repository addition pending.
+[Python sorting fundamentals](python-sorting.md) — built-in sorting, regular key functions, lambda and multi-field sorting.
 
 For any sorting algorithm, explain:
 - **Invariant:** What is guaranteed after each step?
