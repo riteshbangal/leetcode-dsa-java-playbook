@@ -10,22 +10,25 @@ A foundation-first learning track for independently deriving the time and space 
 - Derive complexity from operation counts rather than memorized patterns.
 - Analyze iterative, recursive and mixed algorithms.
 - Distinguish total space, auxiliary space, output space and recursion stack usage.
-- Account for the cost of Java collections and library operations.
+- Account for the cost of Java and Python collections and library operations.
 - Explain assumptions, compare alternative solutions and identify optimization opportunities.
 
 ## V1 — Core foundations
 
 V1 focuses on practical interview readiness for common easy and medium DSA problems. It builds a reusable analytical framework without requiring advanced mathematical analysis upfront.
 
-| Module | Topic | Coverage | Status | Planned file |
+| Part | Topic | Coverage | Status | File |
 | --- | --- | --- | --- | --- |
-| 01 | Complexity Fundamentals | Input size, operation counting, growth rates, Big O / Theta / Omega, dominant terms, best/average/worst cases | Not started | `01-fundamentals.md` |
-| 02 | Iterative Complexity | Sequential and nested loops, dependent bounds, logarithmic growth, multiple input variables, aggregate loop counting | Not started | `02-iterative-complexity.md` |
-| 03 | Recursive Complexity | Number of calls, work per call, recursion trees, basic recurrence relations, call-stack depth, memoization | Not started | `03-recursive-complexity.md` |
-| 04 | Space Complexity | Input/output space, auxiliary space, allocations, peak live memory, iterative vs. recursive space | Not started | `04-space-complexity.md` |
-| 05 | Practical Complexity Analysis | Java collections and APIs, sorting, basic amortized analysis, mixed algorithms, DSA patterns and independent assessment | Not started | `05-practical-analysis.md` |
+| 01 | Complexity Fundamentals | Input size, operation counting, growth rates, Big O, simplification rules, best/average/worst cases, input/auxiliary/output/total space | Completed | [01-fundamentals.md](01-fundamentals.md) |
+| 02 | Big Omega and Big Theta | Lower and tight asymptotic bounds; distinction from execution cases | Optional — deferred | [02-big-omega-and-theta.md](02-big-omega-and-theta.md) |
+| 03 | Iterative Complexity | Sequential and nested loops, dependent bounds, logarithmic growth, multiple input variables, aggregate loop counting | Not started | `03-iterative-complexity.md` |
+| 04 | Recursive Complexity | Number of calls, work per call, recursion trees, basic recurrence relations, call-stack depth, memoization | Not started | `04-recursive-complexity.md` |
+| 05 | Space Complexity | Input/output space, auxiliary space, allocations, peak live memory, iterative vs. recursive space | Not started | `05-space-complexity.md` |
+| 06 | Practical Complexity Analysis | Java and Python collections and APIs, sorting, basic amortized analysis, mixed algorithms, time–space trade-offs, DSA patterns and independent assessment | Not started | `06-practical-analysis.md` |
 
-**Progress:** 0/5 modules completed.
+**Progress:** 1/5 mandatory modules completed (20%). Part 02 is optional and excluded from V1 completion.
+
+**Next required part:** 03 — Iterative Complexity.
 
 Module files will be created and linked here after each module is completed and reviewed.
 
