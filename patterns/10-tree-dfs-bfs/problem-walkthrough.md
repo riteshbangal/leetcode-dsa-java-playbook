@@ -1,39 +1,23 @@
 # Tree DFS and BFS — Problem Walkthrough
 
-Use this file for revision after first attempting the problems independently.
-
-The chapter has two central execution models:
+Use this file for revision after first attempting the problems independently. Pseudocode follows the repository Java implementations.
 
 ```text
-DFS recursion:
-go down -> child call finishes -> return value bubbles up -> parent resumes
+DFS: go down → child returns → parent resumes → combine or propagate
 
-BFS queue:
-snapshot current level -> process exactly that many nodes -> children wait for next round
+BFS: snapshot current level → process exactly that many nodes
+     → children wait for next round
 ```
 
-## Implemented files
-
-- [MaximumDepthOfBinaryTree.java](MaximumDepthOfBinaryTree.java)
-- [SameTree.java](SameTree.java)
-- [InvertBinaryTree.java](InvertBinaryTree.java)
-- [DiameterOfBinaryTree.java](DiameterOfBinaryTree.java)
-- [BalancedBinaryTree.java](BalancedBinaryTree.java)
-- [BinaryTreeLevelOrderTraversal.java](BinaryTreeLevelOrderTraversal.java)
-- [BinaryTreeRightSideView.java](BinaryTreeRightSideView.java)
-- [LowestCommonAncestorOfBinaryTree.java](LowestCommonAncestorOfBinaryTree.java)
-- [SubtreeOfAnotherTree.java](SubtreeOfAnotherTree.java)
-- [TreeNode.java](TreeNode.java)
-
----
+Here, height and maximum depth count nodes (null has height 0); diameter counts edges. Let `n` be the number of nodes, `h` the tree height, and `w` the maximum width. Auxiliary space excludes returned output. The shared node type is [TreeNode.java](TreeNode.java).
 
 ## 1. Maximum Depth of Binary Tree — LeetCode 104
 
 **Learning status:** Independently implemented after guided reasoning.
 
-### Problem
+**Problem:** Return the maximum number of nodes on a path from the root to a leaf.
 
-Return the maximum number of nodes on a path from the root to a leaf.
+Example:
 
 ```text
         3
@@ -45,7 +29,7 @@ Return the maximum number of nodes on a path from the root to a leaf.
 answer = 3
 ```
 
-### Recursive contract
+**Recursive contract**
 
 ```text
 maxDepth(node) = maximum depth of the subtree rooted at node
@@ -66,7 +50,7 @@ rightDepth = maxDepth(node.right)
 return 1 + max(leftDepth, rightDepth)
 ```
 
-### Bottom-up trace
+**Bottom-up trace**
 
 ```text
 depth(9)  = 1
@@ -77,14 +61,26 @@ depth(20) = 1 + max(1, 1) = 2
 depth(3)  = 1 + max(1, 2) = 3
 ```
 
-### Invariant
+**Invariant:** The value returned by `maxDepth(node)` is the longest downward node-count path starting exactly at `node`.
 
-> The value returned by `maxDepth(node)` is the longest downward node-count path starting exactly at `node`.
+**Pseudocode:**
 
-### Complexity
+```text
+function maxDepth(root):
+    if root == null:
+        return 0
 
-- Time: `O(n)`.
-- Auxiliary space: `O(h)` recursion.
+    leftDepth = maxDepth(root.left)
+    rightDepth = maxDepth(root.right)
+
+    return 1 + max(leftDepth, rightDepth)
+```
+
+**Java implementation:** [MaximumDepthOfBinaryTree.java](MaximumDepthOfBinaryTree.java).
+
+**Complexity:** `O(n)` time and `O(h)` auxiliary recursion space.
+
+**Strong articulation:** “Each call returns the longest downward path in nodes. I take the greater child depth and add one for the current node.”
 
 ---
 
@@ -92,9 +88,9 @@ depth(3)  = 1 + max(1, 2) = 3
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Return `true` when two binary trees have identical structure and equal values at every corresponding position.
 
-Return `true` when two binary trees have identical structure and equal values at every corresponding position.
+Example:
 
 ```text
 p:          q:
@@ -116,7 +112,7 @@ p:          q:
 answer = false
 ```
 
-### Base cases
+**Base cases**
 
 ```text
 p == null && q == null -> true
@@ -130,14 +126,28 @@ Otherwise both corresponding subtrees must match:
 same(left, left) AND same(right, right)
 ```
 
-### Invariant
+**Invariant:** Every recursive pair represents the same structural position in the two candidate trees.
 
-> Every recursive pair represents the same structural position in the two candidate trees.
+**Pseudocode:**
 
-### Complexity
+```text
+function isSameTree(p, q):
+    if p == null and q == null:
+        return true
+    if p == null or q == null:
+        return false
+    if p.val != q.val:
+        return false
 
-- Time: `O(n)` worst case.
-- Auxiliary space: `O(h)` recursion.
+    return isSameTree(p.left, q.left)
+           and isSameTree(p.right, q.right)
+```
+
+**Java implementation:** [SameTree.java](SameTree.java).
+
+**Complexity:** Worst-case `O(min(n, m) + 1)` time and `O(min(h1, h2) + 1)` auxiliary recursion space, for trees with `n`, `m` nodes and heights `h1`, `h2`.
+
+**Strong articulation:** “I compare nodes at the same structural position, reject a mismatch in value or presence, and require both corresponding child pairs to match.”
 
 ---
 
@@ -145,9 +155,9 @@ same(left, left) AND same(right, right)
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Swap the left and right child of every node and return the root.
 
-Swap the left and right child of every node and return the root.
+Example:
 
 ```text
 before:             after:
@@ -159,7 +169,7 @@ before:             after:
     1  3 6  9           9  6 3  1
 ```
 
-### Local responsibility
+**Local responsibility**
 
 One node only needs to do:
 
@@ -171,7 +181,7 @@ node.right = temp
 
 Then recursion ensures every descendant performs the same local operation.
 
-### Uneven tree reminder
+**Uneven tree reminder**
 
 ```text
         1
@@ -183,14 +193,30 @@ Then recursion ensures every descendant performs the same local operation.
 
 The shallow `3` branch finishing does not stop the `2 -> 4` branch. `return` ends only the current recursive call.
 
-### Invariant
+**Invariant:** After `invertTree(node)` returns, the complete subtree rooted at `node` is inverted.
 
-> After `invertTree(node)` returns, the complete subtree rooted at `node` is inverted.
+**Pseudocode:**
 
-### Complexity
+```text
+function invertTree(root):
+    if root == null:
+        return null
 
-- Time: `O(n)`.
-- Auxiliary space: `O(h)` recursion.
+    temp = root.left
+    root.left = root.right
+    root.right = temp
+
+    invertTree(root.left)
+    invertTree(root.right)
+
+    return root
+```
+
+**Java implementation:** [InvertBinaryTree.java](InvertBinaryTree.java).
+
+**Complexity:** `O(n)` time and `O(h)` auxiliary recursion space. The tree is modified in place.
+
+**Strong articulation:** “Each call swaps the current node's children, then independently inverts both child subtrees. Returning from one child does not end the other call.”
 
 ---
 
@@ -198,9 +224,9 @@ The shallow `3` branch finishing does not stop the `2 -> 4` branch. `return` end
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Return the number of **edges** in the longest path between any two nodes. The path does not need to pass through the root.
 
-Return the number of **edges** in the longest path between any two nodes. The path does not need to pass through the root.
+Example:
 
 ```text
         1
@@ -213,7 +239,7 @@ one longest path: 4 -> 2 -> 1 -> 3
 answer = 3 edges
 ```
 
-### Two quantities at every node
+**Two quantities at every node**
 
 The helper returns depth upward:
 
@@ -234,7 +260,7 @@ parent can extend only one downward branch
 current node can connect left branch + right branch
 ```
 
-### Full recursion trace
+**Full recursion trace**
 
 For:
 
@@ -246,7 +272,7 @@ For:
     4   5
 ```
 
-`maxDiameter` starts at `0`.
+`maxDiameter` is reset to `0` for each public method call.
 
 | Node finishing | `leftDepth` | `rightDepth` | Candidate | `maxDiameter` | Depth returned |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -258,7 +284,7 @@ For:
 
 The public method must return `maxDiameter`, not `depth(root)`.
 
-### Call-stack visualization
+**Call-stack visualization**
 
 When Java is evaluating node `2`:
 
@@ -280,7 +306,7 @@ next statement -> depth(5)
 
 It does **not** restart `depth(2)` from the top and does not call `depth(4)` again.
 
-### Shared vs local state
+**Shared vs local state**
 
 ```text
 leftDepth / rightDepth -> local to one stack frame
@@ -289,14 +315,35 @@ maxDiameter            -> one shared class field
 
 So when node `2` updates `maxDiameter` to `2`, node `1` later sees that same shared value.
 
-### Invariant
+**Invariant:** `depth(node)` always returns the best one-branch depth from `node`, while `maxDiameter` stores the best two-branch path discovered anywhere so far.
 
-> `depth(node)` always returns the best one-branch depth from `node`, while `maxDiameter` stores the best two-branch path discovered anywhere so far.
+**Pseudocode:**
 
-### Complexity
+```text
+shared maxDiameter
 
-- Time: `O(n)`.
-- Auxiliary space: `O(h)` recursion.
+function diameterOfBinaryTree(root):
+    maxDiameter = 0
+    depth(root)
+    return maxDiameter
+
+function depth(node):
+    if node == null:
+        return 0
+
+    leftDepth = depth(node.left)
+    rightDepth = depth(node.right)
+
+    maxDiameter = max(maxDiameter, leftDepth + rightDepth)
+
+    return 1 + max(leftDepth, rightDepth)
+```
+
+**Java implementation:** [DiameterOfBinaryTree.java](DiameterOfBinaryTree.java).
+
+**Complexity:** `O(n)` time and `O(h)` auxiliary recursion space. The shared maximum uses `O(1)` extra space.
+
+**Strong articulation:** “For the parent I return a one-branch depth, but at each node I combine the two child depths to evaluate a path through that node. The largest such edge count is the diameter.”
 
 ---
 
@@ -304,15 +351,13 @@ So when node `2` updates `maxDiameter` to `2`, node `1` later sees that same sha
 
 **Learning status:** Guided implementation.
 
-### Problem
-
-A binary tree is height-balanced when, at **every node**:
+**Problem:** A binary tree is height-balanced when, at **every node**:
 
 ```text
 |leftHeight - rightHeight| <= 1
 ```
 
-This tree is balanced:
+Example — this tree is balanced:
 
 ```text
     2
@@ -330,7 +375,7 @@ difference = 1
 
 Balanced does not mean "zero children or two children". That is a different structural property.
 
-### Optimized sentinel idea
+**Optimized sentinel idea**
 
 A helper normally returns height:
 
@@ -366,18 +411,41 @@ The public answer is:
 height(root) != -1
 ```
 
-### Why not use `0` as failure?
+**Why not use `0` as failure?**
 
 Because `0` already means a valid empty-subtree height.
 
-### Invariant
+**Invariant:** Every non-negative helper return is a valid subtree height. `-1` means no caller needs to calculate a meaningful height anymore.
 
-> Every non-negative helper return is a valid subtree height. `-1` means no caller needs to calculate a meaningful height anymore.
+**Pseudocode:**
 
-### Complexity
+```text
+function isBalanced(root):
+    return height(root) != -1
 
-- Time: `O(n)` because each node is processed once.
-- Auxiliary space: `O(h)` recursion.
+function height(node):
+    if node == null:
+        return 0
+
+    leftHeight = height(node.left)
+    if leftHeight == -1:
+        return -1
+
+    rightHeight = height(node.right)
+    if rightHeight == -1:
+        return -1
+
+    if abs(leftHeight - rightHeight) > 1:
+        return -1
+
+    return 1 + max(leftHeight, rightHeight)
+```
+
+**Java implementation:** [BalancedBinaryTree.java](BalancedBinaryTree.java).
+
+**Complexity:** `O(n)` worst-case time (each node is processed at most once) and `O(h)` auxiliary recursion space.
+
+**Strong articulation:** “I calculate height bottom-up, returning -1 as soon as a subtree is unbalanced. The parent can immediately propagate failure instead of recalculating heights.”
 
 ---
 
@@ -385,9 +453,9 @@ Because `0` already means a valid empty-subtree height.
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Return node values grouped by tree level.
 
-Return node values grouped by tree level.
+Example:
 
 ```text
         3
@@ -407,11 +475,11 @@ Answer:
 ]
 ```
 
-### Why BFS?
+**Why BFS?**
 
 DFS naturally goes deep. This problem explicitly asks for horizontal level order, so use a FIFO queue.
 
-### `levelSize` boundary
+**`levelSize` boundary**
 
 At the beginning of each outer iteration:
 
@@ -440,14 +508,42 @@ Trace:
 | 3 | `[4,5,6]` | 3 | `[4,5,6]` | `[7,8]` |
 | 4 | `[7,8]` | 2 | `[7,8]` | `[]` |
 
-### Invariant
+**Invariant:** `levelSize` freezes the number of current-level nodes before next-level children are added.
 
-> `levelSize` freezes the number of current-level nodes before next-level children are added.
+**Pseudocode:**
 
-### Complexity
+```text
+function levelOrder(root):
+    result = empty list
+    if root == null:
+        return result
 
-- Time: `O(n)`.
-- Auxiliary space: `O(w)` queue, excluding returned output.
+    queue = empty FIFO queue
+    queue.offer(root)
+
+    while not queue.isEmpty():
+        levelSize = queue.size()
+        level = empty list
+
+        for i = 0 to levelSize - 1:
+            node = queue.poll()
+            level.add(node.val)
+
+            if node.left != null:
+                queue.offer(node.left)
+            if node.right != null:
+                queue.offer(node.right)
+
+        result.add(level)
+
+    return result
+```
+
+**Java implementation:** [BinaryTreeLevelOrderTraversal.java](BinaryTreeLevelOrderTraversal.java).
+
+**Complexity:** `O(n)` time and `O(w)` auxiliary queue space, excluding the `O(n)` returned values.
+
+**Strong articulation:** “At each outer iteration I capture the current queue size and process exactly those nodes; children enter the next level. This gives one list per level.”
 
 ---
 
@@ -455,9 +551,9 @@ Trace:
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Return the rightmost visible node at every level.
 
-Return the rightmost visible node at every level.
+Example:
 
 ```text
         1
@@ -471,7 +567,7 @@ answer = [1, 3, 4]
 
 Do not simply follow `right` pointers. A level may have no direct right child but still have a visible node.
 
-### Reuse level-order BFS
+**Reuse level-order BFS**
 
 With children enqueued left-to-right, process one fixed level:
 
@@ -487,7 +583,13 @@ i == levelSize - 1
 
 Add only that node's value to the answer.
 
-### Ordering consistency
+| Level | Nodes in left-to-right order | Selected |
+| --- | --- | --- |
+| 0 | `[1]` | `1` |
+| 1 | `[2, 3]` | `3` |
+| 2 | `[5, 4]` | `4` |
+
+**Ordering consistency**
 
 Two valid designs exist:
 
@@ -498,14 +600,41 @@ right first, left second -> take first node of level
 
 Do not mix the two rules.
 
-### Invariant
+**Invariant:** Under left-to-right enqueue order, the last node among the original `levelSize` nodes is the rightmost existing node of the level.
 
-> Under left-to-right enqueue order, the last node among the original `levelSize` nodes is the rightmost existing node of the level.
+**Pseudocode:**
 
-### Complexity
+```text
+function rightSideView(root):
+    result = empty list
+    if root == null:
+        return result
 
-- Time: `O(n)`.
-- Auxiliary space: `O(w)`.
+    queue = empty FIFO queue
+    queue.offer(root)
+
+    while not queue.isEmpty():
+        levelSize = queue.size()
+
+        for i = 0 to levelSize - 1:
+            node = queue.poll()
+
+            if node.left != null:
+                queue.offer(node.left)
+            if node.right != null:
+                queue.offer(node.right)
+
+            if i == levelSize - 1:
+                result.add(node.val)
+
+    return result
+```
+
+**Java implementation:** [BinaryTreeRightSideView.java](BinaryTreeRightSideView.java).
+
+**Complexity:** `O(n)` time and `O(w)` auxiliary queue space, excluding the `O(h)` result (one value per level).
+
+**Strong articulation:** “I reuse level-order BFS, enqueue children left-to-right, and retain only the last node of each fixed-size level.”
 
 ---
 
@@ -513,9 +642,9 @@ Do not mix the two rules.
 
 **Learning status:** Reference solution after guided reasoning.
 
-### Problem
+**Problem:** Return the lowest node that has both target nodes `p` and `q` in its subtree. A node may be an ancestor of itself. The standard problem guarantees that both distinct target nodes exist in the tree.
 
-Return the lowest node that has both target nodes `p` and `q` in its subtree. A node may be an ancestor of itself.
+Example:
 
 ```text
         3
@@ -534,7 +663,7 @@ p = 5, q = 1 -> LCA = 3
 p = 5, q = 4 -> LCA = 5
 ```
 
-### Recursive meaning
+**Recursive meaning**
 
 A call may return:
 
@@ -561,18 +690,39 @@ only right non-null           -> return right
 both null                     -> return null
 ```
 
-### Why return immediately when `root == p || root == q`?
+**Why return immediately when `root == p || root == q`?**
 
 The standard problem guarantees both target nodes exist in the tree. If the other target is below the current target node, the current target is already the lowest common ancestor; if the other target is elsewhere, an ancestor will later receive non-null evidence from both sides.
 
-### Invariant
+**Invariant:** A non-null return is the most relevant node discovered in that subtree. Two non-null child returns mean the current node is the first split point.
 
-> A non-null return is the most relevant node discovered in that subtree. Two non-null child returns mean the current node is the first split point.
+**Pseudocode:**
 
-### Complexity
+```text
+function lowestCommonAncestor(root, p, q):
+    if root == null:
+        return null
 
-- Time: `O(n)` worst case.
-- Auxiliary space: `O(h)` recursion.
+    if root == p or root == q:
+        return root
+
+    left = lowestCommonAncestor(root.left, p, q)
+    right = lowestCommonAncestor(root.right, p, q)
+
+    if left != null and right != null:
+        return root
+
+    if left != null:
+        return left
+
+    return right
+```
+
+**Java implementation:** [LowestCommonAncestorOfBinaryTree.java](LowestCommonAncestorOfBinaryTree.java).
+
+**Complexity:** `O(n)` worst-case time and `O(h)` auxiliary recursion space.
+
+**Strong articulation:** “I propagate a found target or resolved ancestor upward. If both sides report a relevant node, the current node is the lowest split point; if only one side reports a node, I propagate it.”
 
 ---
 
@@ -580,9 +730,9 @@ The standard problem guarantees both target nodes exist in the tree. If the othe
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Return `true` when `subRoot` appears somewhere inside `root` as an exact subtree, matching both structure and values. The local implementation also treats an empty candidate tree as a match.
 
-Return `true` when `subRoot` appears somewhere inside `root` as an exact subtree, matching both structure and values.
+Example:
 
 ```text
 root:
@@ -613,7 +763,7 @@ root candidate:       subRoot:
 answer for this candidate = false
 ```
 
-### Two-method decomposition
+**Two-method decomposition**
 
 Search method:
 
@@ -644,7 +794,7 @@ values differ -> false
 otherwise left AND right must both match
 ```
 
-### Important Java distinction
+**Important Java distinction**
 
 ```java
 root == subRoot
@@ -654,20 +804,58 @@ checks whether both variables reference the exact same object. It does **not** m
 
 Use `isSameTree` for structural equality.
 
-### Invariant
+**Invariant:** `isSubtree` explores every possible candidate root until one exact `isSameTree` comparison succeeds.
 
-> `isSubtree` explores every possible candidate root until one exact `isSameTree` comparison succeeds.
+**Pseudocode:**
 
-### Complexity
+```text
+// Step 1: Search for a candidate root
+function isSubtree(root, subRoot):
+    if subRoot == null:
+        return true
+    if root == null:
+        return false
 
-If the main tree has `n` nodes and `subRoot` has `m` nodes:
+    if isSameTree(root, subRoot):
+        return true
 
-- Worst-case time: `O(n * m)`.
-- Recursive auxiliary space: up to `O(hRoot + hSub)` across the nested search/comparison calls.
+    return isSubtree(root.left, subRoot)
+           or isSubtree(root.right, subRoot)
 
----
+// Step 2: Verify complete structure and values
+function isSameTree(first, second):
+    if first == null and second == null:
+        return true
+    if first == null or second == null:
+        return false
+    if first.val != second.val:
+        return false
 
-# Chapter-level revision prompts
+    return isSameTree(first.left, second.left)
+           and isSameTree(first.right, second.right)
+```
+
+**Java implementation:** [SubtreeOfAnotherTree.java](SubtreeOfAnotherTree.java).
+
+**Complexity:** For nonempty trees with `n` main-tree nodes and `m` candidate nodes, worst-case `O(n * m)` time and `O(hRoot)` auxiliary recursion space. The nested search and comparison follow a single main-tree path; `O(hRoot + hSub)` is a looser upper bound. An empty tree is handled in constant time.
+
+**Strong articulation:** “I separate searching candidate roots from verifying exact equality. Search uses OR because any candidate can succeed; comparison uses AND because both corresponding subtrees must match.”
+
+## Cross-Problem Comparison
+
+| Problem | Traversal | Key state / return |
+| --- | --- | --- |
+| Maximum Depth | Postorder DFS | One subtree height |
+| Same Tree | Paired DFS | Boolean match |
+| Invert Tree | Preorder DFS | Mutated root |
+| Diameter | Postorder DFS | Height + shared maximum diameter |
+| Balanced Tree | Postorder DFS | Height or `-1` |
+| Level Order | BFS | One list per level |
+| Right Side View | BFS | Last node per level, left-first ordering |
+| Lowest Common Ancestor | DFS | Found target or resolved ancestor |
+| Subtree | DFS + exact paired DFS | Candidate search OR, exact comparison AND |
+
+## Final Revision Drill
 
 1. For a recursive tree problem, can you write the helper's return contract in one sentence before coding?
 2. Can you draw the active call stack and identify which caller is paused?

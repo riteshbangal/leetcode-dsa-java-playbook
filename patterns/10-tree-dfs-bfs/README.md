@@ -1,43 +1,36 @@
-# Pattern 10 — Tree DFS and BFS
+# Tree DFS and BFS
 
-Workflow:
+Binary-tree problems become easier when each recursive call has one clear contract: **What does this call return about the subtree rooted at this node?** For BFS, ask: **What does the queue represent at the start of this level?**
+
+For examples, traces and complete pseudocode, see [Problem Walkthrough](problem-walkthrough.md). This chapter covers general binary trees; it does not assume sorted node values. [Binary Search Tree](../11-binary-search-tree/) and [Binary Search](../05-binary-search/) are separate patterns.
+
+## 1. Core Mental Model
 
 ```text
-DFS: current node -> solve child subtrees -> combine / propagate result upward
-BFS: queue snapshot -> process current level -> enqueue next level
+Problem statement → Identify tree structure and requested result
+        ↓
+Subtree information / branch exploration → DFS
+Level-by-level processing                 → BFS
+        ↓
+Define recursive return contract or queue state
+        ↓
+Base case → Process children → Combine / propagate / collect
+        ↓
+Invariant → Time and space complexity
 ```
 
-Binary-tree problems become easier when each recursive call has one clear contract: **what does this call return about the subtree rooted at this node?** For BFS, the equivalent question is: **what does the queue represent at the start of this level?**
+| Concept | Meaning |
+| --- | --- |
+| Root | Starting node of a tree or subtree |
+| Leaf | Node with no children |
+| Depth / height | Depth is distance from the root (specify units); subtree height here counts nodes on its longest downward path |
+| DFS (Depth-First Search) | Explore a branch deeply before returning to unfinished work |
+| BFS (Breadth-First Search) | Visit nodes in increasing level order |
+| Recursive return contract | What one call promises to return about its subtree |
+| Shared state | A result accumulated across multiple calls, e.g. maximum diameter |
+| Level boundary | Number of current-level nodes, captured before adding children |
 
-For problem-by-problem reasoning and traces, see [problem-walkthrough.md](problem-walkthrough.md).
-
-## Chapter status
-
-**Completed: preliminary core coverage with nine problems.**
-
-This status records first-pass pattern coverage, not independent mastery. Recursion-stack tracing, DFS return contracts, BFS level boundaries, and the problems below should still be revisited independently during revision.
-
-| Problem | Main idea | Learning status |
-| --- | --- | --- |
-| Maximum Depth of Binary Tree | Return subtree depth upward | Independently implemented after guided reasoning |
-| Same Tree | Compare corresponding structure and values | Guided implementation |
-| Invert Binary Tree | Mutate each node, then recurse into both subtrees | Guided implementation |
-| Diameter of Binary Tree | Return depth locally while updating a global diameter | Guided implementation |
-| Balanced Binary Tree | Return height or sentinel `-1` for imbalance | Guided implementation |
-| Binary Tree Level Order Traversal | BFS queue with a fixed `levelSize` snapshot | Guided implementation |
-| Binary Tree Right Side View | Capture the last node of each BFS level | Guided implementation |
-| Lowest Common Ancestor of a Binary Tree | Propagate relevant nodes upward; split point is the LCA | Reference solution after guided reasoning |
-| Subtree of Another Tree | DFS search + exact Same Tree comparison | Guided implementation |
-
-## Scope of this chapter
-
-This chapter is about **general binary trees**. It does not rely on Binary Search Tree ordering rules.
-
-Pattern 11 — Binary Search Tree is a separate chapter. Ordinary Binary Search was already covered earlier as Pattern 05; a Binary Search Tree is a tree data structure with an ordering invariant, not the same pattern.
-
-## Core tree mental model
-
-A binary tree node naturally creates two smaller subproblems:
+A node naturally creates two smaller subproblems:
 
 ```text
         node
@@ -45,24 +38,9 @@ A binary tree node naturally creates two smaller subproblems:
     left    right
 ```
 
-A recursive DFS usually follows this template:
+**DFS:** solve children independently, then combine or propagate their results. Some problems, such as Invert Tree, perform the local operation before descending.
 
-```java
-if (node == null) {
-    return baseValue;
-}
-
-Result left = solve(node.left);
-Result right = solve(node.right);
-
-return combine(node, left, right);
-```
-
-The important question is not "where does recursion jump?" but:
-
-> What does `solve(node)` promise to return for the subtree rooted at `node`?
-
-## Recursion: pause, child call, resume
+### Recursion: Pause → Child Call → Resume
 
 When Java evaluates:
 
@@ -103,130 +81,112 @@ depth(4): node = 4
 
 Returning from `depth(4)` removes only that stack frame. The paused `depth(2)` frame is still there.
 
-## DFS forms used in this chapter
-
-### 1. Return subtree information
-
-Maximum Depth:
+## 2. Pattern Recognition Map
 
 ```text
-depth(node)
-= 1 + max(depth(node.left), depth(node.right))
+                    GENERAL BINARY TREE
+                           |
+              +------------+------------+
+              |                         |
+             DFS                       BFS
+              |                         |
+      subtree / path / compare    levels / visible nodes
+      mutate / search / combine    minimum edge-distance
+              |                         |
+      recursion or stack          FIFO queue
 ```
 
-The base case is:
+### Fast Decision Rules
 
-```text
-depth(null) = 0
-```
+| Recognition clue | Choose | Core decision |
+| --- | --- | --- |
+| Maximum depth / subtree height | DFS | Return height from each child |
+| Identical values and structure | DFS on two trees | Compare corresponding nodes |
+| Modify every node / swap children | DFS | Apply the same local operation to each node |
+| Longest path anywhere in tree | DFS + shared answer | Return one branch; evaluate both branches |
+| Height balance at every node | DFS + sentinel | Return height or failure |
+| Level order / values grouped by level | BFS | Process one queue-size snapshot |
+| Rightmost node at every level | BFS | Enqueue left first; select last node per level |
+| Common ancestor of two node references | DFS | Propagate targets; detect split point |
+| Exact subtree match anywhere | DFS + exact matcher | Search candidate roots, then compare both subtrees |
 
-### 2. Compare corresponding subtrees
+### DFS vs. BFS
 
-Same Tree:
+| Aspect | DFS | BFS |
+| --- | --- | --- |
+| Processing order | Follow one branch before the next | Process each level before the next |
+| Data structure | Recursion call stack or explicit stack | FIFO queue |
+| Typical output | Subtree result, path, comparison | Level groups, selected node per level, shortest unweighted distance |
+| Auxiliary space | `O(h)` for these recursive solutions | `O(w)` queue |
 
-```text
-both null              -> true
-exactly one null       -> false
-values different       -> false
-otherwise              -> left same AND right same
-```
+DFS can be iterative; recursion is not synonymous with DFS. BFS can be implemented recursively, but the queue-based iterative form is natural.
 
-### 3. Modify the tree
+## 3. Variation Map
 
-Invert Binary Tree:
+| Problem | Variation | Return / state |
+| --- | --- | --- |
+| Maximum Depth | Bottom-up DFS | `1 + max(leftDepth, rightDepth)` |
+| Same Tree | Paired DFS | Boolean: same value AND both subtrees match |
+| Invert Binary Tree | In-place DFS | Swap children, recurse, return root |
+| Diameter | DFS with global aggregation | Return height; update `maxDiameter` with `leftDepth + rightDepth` |
+| Balanced Tree | DFS with sentinel | Height >= 0 or `-1` for imbalance |
+| Level Order | Level-by-level BFS | Queue + list for each level |
+| Right Side View | Level-by-level BFS | Last node of each left-to-right level |
+| Lowest Common Ancestor | DFS with node propagation | Target, resolved LCA, or null |
+| Subtree | DFS search + paired DFS | Boolean: current match OR left match OR right match |
 
-```text
-swap current left/right
-invert left subtree
-invert right subtree
-return current root
-```
+### Chapter Status
 
-A shallow branch finishing does not stop a deeper branch; each recursive call returns independently.
+**Completed: preliminary core coverage with nine problems.**
 
-### 4. Return one value while updating another
+This status records first-pass pattern coverage, not independent mastery. Recursion-stack tracing, DFS return contracts, BFS level boundaries, and the problems below should still be revisited independently during revision.
 
-Diameter of Binary Tree uses two different quantities:
+| Problem | Main idea | Learning status |
+| --- | --- | --- |
+| Maximum Depth of Binary Tree | Return subtree depth upward | Independently implemented after guided reasoning |
+| Same Tree | Compare corresponding structure and values | Guided implementation |
+| Invert Binary Tree | Mutate each node, then recurse into both subtrees | Guided implementation |
+| Diameter of Binary Tree | Return depth locally while updating a global diameter | Guided implementation |
+| Balanced Binary Tree | Return height or sentinel `-1` for imbalance | Guided implementation |
+| Binary Tree Level Order Traversal | BFS queue with a fixed `levelSize` snapshot | Guided implementation |
+| Binary Tree Right Side View | Capture the last node of each BFS level | Guided implementation |
+| Lowest Common Ancestor of a Binary Tree | Propagate relevant nodes upward; split point is the LCA | Reference solution after guided reasoning |
+| Subtree of Another Tree | DFS search + exact Same Tree comparison | Guided implementation |
 
-```text
-value returned to parent:
-1 + max(leftDepth, rightDepth)
+### Implementations
 
-candidate diameter through current node:
-leftDepth + rightDepth
-```
+All chapter implementations and supporting code live directly in this folder.
 
-The parent can extend only one downward branch, while a path through the current node can connect both branches.
+| Problem | Implementation |
+| --- | --- |
+| Maximum Depth of Binary Tree | [MaximumDepthOfBinaryTree.java](MaximumDepthOfBinaryTree.java) |
+| Same Tree | [SameTree.java](SameTree.java) |
+| Invert Binary Tree | [InvertBinaryTree.java](InvertBinaryTree.java) |
+| Diameter of Binary Tree | [DiameterOfBinaryTree.java](DiameterOfBinaryTree.java) |
+| Balanced Binary Tree | [BalancedBinaryTree.java](BalancedBinaryTree.java) |
+| Binary Tree Level Order Traversal | [BinaryTreeLevelOrderTraversal.java](BinaryTreeLevelOrderTraversal.java) |
+| Binary Tree Right Side View | [BinaryTreeRightSideView.java](BinaryTreeRightSideView.java) |
+| Lowest Common Ancestor of a Binary Tree | [LowestCommonAncestorOfBinaryTree.java](LowestCommonAncestorOfBinaryTree.java) |
+| Subtree of Another Tree | [SubtreeOfAnotherTree.java](SubtreeOfAnotherTree.java) |
+| Local binary-tree node support | [TreeNode.java](TreeNode.java) |
 
-### 5. Sentinel return value
+## 4. Common Invariant
 
-Balanced Binary Tree uses:
+**DFS:** each recursive call solves exactly the subtree rooted at the node passed into it. Its return value must have a consistent meaning at every depth.
 
-```text
-0, 1, 2, ... -> valid subtree height
--1           -> subtree is already unbalanced
-```
+| Problem | Invariant |
+| --- | --- |
+| Maximum Depth | Returned height is the longest downward path in nodes from the current node. Null has height 0. |
+| Same Tree | Each recursive pair occupies the same relative structural position. |
+| Invert Tree | After a call returns, every node in its subtree has its children swapped. |
+| Diameter | Returned depth extends only one branch; shared maximum also considers two branches joined at the current node. |
+| Balanced Tree | Nonnegative return is a valid height; `-1` propagates a detected imbalance. |
+| Level Order | At the start of an outer iteration, the queue contains exactly the current level. |
+| Right Side View | With left-before-right enqueuing, the last node of the level is its rightmost existing node. |
+| LCA | With both targets guaranteed present, a return is null, one target, or the resolved LCA. Two non-null child results identify a split point. |
+| Subtree | Candidate roots are searched until a complete structure-and-value match succeeds. |
 
-`0` cannot be the failure signal because `0` is already the valid height of a null subtree.
-
-### 6. Return a relevant node upward
-
-Lowest Common Ancestor:
-
-```text
-null                     -> found nothing
-p or q                    -> return that node
-left non-null, right null -> propagate left
-left null, right non-null -> propagate right
-both non-null             -> current node is the split point / LCA
-```
-
-### 7. Search plus exact matcher
-
-Subtree of Another Tree separates two jobs:
-
-```text
-isSubtree -> search every possible starting node
-isSameTree -> verify exact values + structure
-```
-
-A matching root value is only a candidate, not proof of a subtree match.
-
-## DFS versus BFS
-
-### DFS
-
-DFS explores a branch deeply before returning.
-
-Canonical forms:
-
-```text
-recursive DFS -> Java call stack remembers unfinished work
-iterative DFS -> explicit stack / Deque remembers unfinished work
-```
-
-This chapter primarily uses recursive DFS for the general-tree reasoning problems.
-
-### BFS
-
-BFS processes nodes level by level and is naturally iterative with a queue:
-
-```text
-FIFO: First In, First Out
-```
-
-Java operations used here:
-
-```java
-queue.offer(node);  // enqueue
-queue.poll();       // remove front
-queue.size();       // number currently waiting
-queue.isEmpty();
-```
-
-Recursive BFS is possible, but an iterative queue is the natural and standard implementation.
-
-## The BFS `levelSize` invariant
+### BFS: The `levelSize` Boundary
 
 For level-order problems, take a snapshot before processing a level:
 
@@ -261,127 +221,143 @@ Example:
 
 The queue does not store explicit level numbers; the size snapshot creates the boundary.
 
-## Core invariants
+## 5. Java Tools and Reusable Idioms
 
-### Maximum Depth
+### Recursive DFS
 
-> `maxDepth(node)` returns the number of nodes on the longest downward path starting at `node`.
-
-### Same Tree
-
-> Each recursive call compares nodes occupying the same structural position in both trees.
-
-### Invert Binary Tree
-
-> Every visited node swaps exactly its own left and right child; recursion applies the same local operation everywhere else.
-
-### Diameter of Binary Tree
-
-> `depth(node)` returns a one-branch depth to the caller, while `maxDiameter` stores the largest two-branch path seen anywhere so far.
-
-### Balanced Binary Tree
-
-> A non-negative helper return is a valid subtree height; `-1` means imbalance has already been detected and should propagate upward immediately.
-
-### Level Order Traversal
-
-> At the start of an outer BFS iteration, the queue contains exactly the nodes of the next level to process.
-
-### Right Side View
-
-> With left child enqueued before right child, the last node processed among the fixed `levelSize` nodes is the rightmost node of that level.
-
-### Lowest Common Ancestor
-
-> A non-null recursive return represents relevant evidence (`p`, `q`, or an already-resolved LCA). If both sides return non-null, the current node is the lowest split point.
-
-### Subtree of Another Tree
-
-> `isSubtree` searches candidate roots; `isSameTree` accepts a candidate only when both structure and values match completely.
-
-## Implementations
-
-All chapter implementations and supporting code live directly in this folder.
-
-| Problem | Implementation |
-| --- | --- |
-| Maximum Depth of Binary Tree | [MaximumDepthOfBinaryTree.java](MaximumDepthOfBinaryTree.java) |
-| Same Tree | [SameTree.java](SameTree.java) |
-| Invert Binary Tree | [InvertBinaryTree.java](InvertBinaryTree.java) |
-| Diameter of Binary Tree | [DiameterOfBinaryTree.java](DiameterOfBinaryTree.java) |
-| Balanced Binary Tree | [BalancedBinaryTree.java](BalancedBinaryTree.java) |
-| Binary Tree Level Order Traversal | [BinaryTreeLevelOrderTraversal.java](BinaryTreeLevelOrderTraversal.java) |
-| Binary Tree Right Side View | [BinaryTreeRightSideView.java](BinaryTreeRightSideView.java) |
-| Lowest Common Ancestor of a Binary Tree | [LowestCommonAncestorOfBinaryTree.java](LowestCommonAncestorOfBinaryTree.java) |
-| Subtree of Another Tree | [SubtreeOfAnotherTree.java](SubtreeOfAnotherTree.java) |
-| Local binary-tree node support | [TreeNode.java](TreeNode.java) |
-
-## Complexity
-
-Let `n` be the number of nodes in the relevant tree, `h` its height, and `w` its maximum width.
-
-| Problem | Time | Auxiliary space |
-| --- | ---: | ---: |
-| Maximum Depth | `O(n)` | `O(h)` recursion |
-| Same Tree | `O(n)` worst case | `O(h)` recursion |
-| Invert Binary Tree | `O(n)` | `O(h)` recursion |
-| Diameter of Binary Tree | `O(n)` | `O(h)` recursion |
-| Balanced Binary Tree | `O(n)` | `O(h)` recursion |
-| Level Order Traversal | `O(n)` | `O(w)` queue, excluding output |
-| Right Side View | `O(n)` | `O(w)` queue |
-| Lowest Common Ancestor | `O(n)` worst case | `O(h)` recursion |
-| Subtree of Another Tree | worst case `O(n * m)` for `n` root nodes and `m` subRoot nodes | recursion up to `O(hRoot + hSub)` in nested comparison |
-
-For recursive DFS:
-
-```text
-balanced tree -> h = O(log n)
-skewed tree   -> h = O(n)
+```java
+int depth(TreeNode node) {
+    if (node == null) {
+        return 0;
+    }
+    int left = depth(node.left);
+    int right = depth(node.right);
+    return 1 + Math.max(left, right);
+}
 ```
 
-## Common mistakes from this chapter
+Preorder processes the node before its children; inorder processes it between the left and right calls; postorder processes it after both children. Subtree heights, balance and diameter need child results before combining them.
 
-1. Treating "leaf node" as the universal base case instead of using `node == null`.
-2. Thinking a return from one child stops all recursion; it only returns from that current call.
-3. Forgetting that a parent call is paused and resumes after its child returns.
-4. Assuming the same local `node` variable changes globally; every recursive call has its own stack frame.
-5. Returning `depth(root)` from Diameter instead of the separately accumulated `maxDiameter`.
-6. Mixing up the diameter candidate `leftDepth + rightDepth` with the depth returned upward `1 + max(leftDepth, rightDepth)`.
-7. Thinking a balanced tree requires either zero or two children. Balance is about subtree-height difference `<= 1`.
-8. Reversing the balance check; imbalance is `Math.abs(leftHeight - rightHeight) > 1`.
-9. Using `0` as the imbalance sentinel even though null subtrees legitimately have height `0`.
-10. Polling from the BFS queue before capturing `levelSize`.
-11. Re-reading `queue.size()` as the current-level boundary after children have already been enqueued.
-12. Using `i == levelSize` for the last BFS node; the last valid index is `levelSize - 1`.
-13. Enqueuing right-before-left while also taking the last node as the right-side view; choose a consistent ordering rule.
-14. Comparing tree objects with `root == subRoot` when the problem requires equal structure and values.
-15. Forgetting that LCA intentionally uses node identity (`root == p || root == q`) because `p` and `q` are node references.
-16. Accepting matching root values as sufficient for Subtree; extra descendants must also cause the match to fail.
+### DFS: Return Value vs. Shared Answer
 
-## Revision checklist
+| Quantity | Formula | Why |
+| --- | --- | --- |
+| Depth returned upward | `1 + max(leftDepth, rightDepth)` | A parent can extend only one branch |
+| Diameter candidate | `leftDepth + rightDepth` | A path through this node joins two branches (edge count) |
+| Balanced height | `1 + max(leftHeight, rightHeight)` | Valid only when both child heights are valid and differ by at most 1 |
+| Imbalance sentinel | `-1` | Distinct from valid height 0; propagate immediately |
 
-- Can I state exactly what one recursive call returns before writing code?
-- Can I trace a call stack using "pause -> child finishes -> resume"?
-- Can I explain why each recursive call has its own local `node`?
-- Can I distinguish information returned upward from global/shared state updated during traversal?
-- Can I derive Maximum Depth from `depth(null) = 0`?
-- Can I write Same Tree base cases without mixing up one-null and both-null cases?
-- Can I explain why Invert Tree processes uneven branches completely?
-- Can I derive Diameter's two quantities without memorizing the code?
-- Can I derive the `-1` sentinel solution for Balanced Binary Tree?
-- Can I explain why balance allows one missing child when the height difference is only `1`?
-- Can I derive BFS level boundaries from a queue-size snapshot?
-- Can I implement Level Order Traversal from scratch?
-- Can I derive Right Side View as "one selected node per level"?
-- Can I explain why two non-null LCA child results make the current node the split point?
-- Can I separate "search for candidate root" from "exact tree comparison" in Subtree?
-- Can I explain recursive DFS vs iterative DFS vs BFS without treating recursion as synonymous with DFS?
+### Queue-Based BFS
 
-## Interview articulation template
+```java
+Queue<TreeNode> queue = new LinkedList<>();
+if (root != null) {
+    queue.offer(root);
+}
+
+while (!queue.isEmpty()) {
+    int levelSize = queue.size();
+
+    for (int i = 0; i < levelSize; i++) {
+        TreeNode node = queue.poll();
+
+        // Process node (or select i == levelSize - 1).
+
+        if (node.left != null) {
+            queue.offer(node.left);
+        }
+        if (node.right != null) {
+            queue.offer(node.right);
+        }
+    }
+}
+```
+
+`offer()` enqueues at the back; `poll()` removes from the front. `ArrayDeque<TreeNode>` is also suitable when only non-null nodes are enqueued.
+
+### Reusable Details
+
+| Situation | Rule |
+| --- | --- |
+| Compare exact tree structure and values | Both null → true; exactly one null or unequal values → false; both child pairs must match |
+| Find given node references | Use identity: `root == p \|\| root == q` |
+| Search any matching subtree | Separate candidate search (OR) from exact comparison (AND) |
+| Right side view | Left-first queue → last node; right-first queue → first node |
+| Explicit iterative DFS | `Deque<TreeNode>` with `push()` / `pop()`; push right before left to visit left first |
+
+## 6. Complexity
+
+Let `n` be the number of nodes, `h` the height in nodes, and `w` the maximum width. Auxiliary space excludes the returned output.
+
+| Problem | Time | Auxiliary space |
+| --- | --- | --- |
+| Maximum Depth | `O(n)` | `O(h)` recursion |
+| Same Tree | `O(min(n, m) + 1)` worst case | `O(min(h1, h2) + 1)` recursion |
+| Invert Binary Tree | `O(n)` | `O(h)` recursion |
+| Diameter of Binary Tree | `O(n)` | `O(h)` recursion |
+| Balanced Binary Tree | `O(n)` worst case | `O(h)` recursion |
+| Level Order Traversal | `O(n)` | `O(w)` queue |
+| Right Side View | `O(n)` | `O(w)` queue |
+| Lowest Common Ancestor | `O(n)` worst case | `O(h)` recursion |
+| Subtree of Another Tree | `O(n * m)` worst case | `O(hRoot)` recursion |
+
+For Same Tree, `n, m` and `h1, h2` refer to the two trees. For Subtree, `n, m` are the sizes of the nonempty main and candidate trees. The nested search and comparison descend along a single main-tree path: `O(hRoot)` stack space (the looser `O(hRoot + hSub)` bound is also valid). Empty-input base cases take constant time and space.
+
+### Complexity Memory Rules
+
+| Tree shape | Height | Maximum width |
+| --- | --- | --- |
+| Perfect binary tree | `O(log n)` | `O(n)` |
+| Skewed tree | `O(n)` | `O(1)` |
+
+- A balanced tree has logarithmic height; arbitrary trees may be skewed.
+- Level Order returns `O(n)` output; Right Side View returns `O(h)` output. These are separate from queue space.
+- A recursive implementation uses call-stack space even without an explicit collection.
+
+## 7. Common Mistakes
+
+| Mistake | Correct thinking |
+| --- | --- |
+| Using a leaf as the universal base case | Use null as the base case where the contract requires it. |
+| Assuming a return stops all recursion or restarts the parent | Only the current frame ends; the caller resumes after the child call. |
+| Treating local node variables as shared | Every call owns its own local variables. |
+| Returning depth instead of diameter | Return the shared maximum from the public method; reset it for each invocation. |
+| Mixing depth and diameter formulas | Return one branch; combine both child heights for an edge-count diameter. |
+| Assuming balance means zero or two children | Balance requires child-height difference at most 1 at every node. |
+| Using 0 as an imbalance sentinel | 0 is a valid null-subtree height; use -1. |
+| Continuing height calculations after a child returns -1 | Propagate the failure immediately. |
+| Polling before taking levelSize or recalculating it inside the loop | Freeze the queue size before processing the level. |
+| Using i == levelSize for last node | Last valid zero-based index is levelSize - 1. |
+| Enqueuing right-first but selecting last | Keep enqueue and selection rules consistent. |
+| Comparing tree structure with root == subRoot | Compare shape and values with isSameTree. |
+| Comparing LCA targets by value rather than identity | Given p and q are references, use identity; the standard problem guarantees both exist. |
+| Accepting a matching candidate root value as a subtree | Both complete descendant structures and all values must match. |
+| Assuming every tree is a BST | General binary tree nodes have no required ordering. |
+
+## 8. Revision Checklist
+
+- [ ] Can I state exactly what one recursive call returns before writing code?
+- [ ] Can I trace a call stack using "pause -> child finishes -> resume"?
+- [ ] Can I explain why each recursive call has its own local `node`?
+- [ ] Can I distinguish information returned upward from global/shared state updated during traversal?
+- [ ] Can I derive Maximum Depth from `depth(null) = 0`?
+- [ ] Can I write Same Tree base cases without mixing up one-null and both-null cases?
+- [ ] Can I explain why Invert Tree processes uneven branches completely?
+- [ ] Can I derive Diameter's two quantities without memorizing the code?
+- [ ] Can I derive the `-1` sentinel solution for Balanced Binary Tree?
+- [ ] Can I explain why balance allows one missing child when the height difference is only `1`?
+- [ ] Can I derive BFS level boundaries from a queue-size snapshot?
+- [ ] Can I implement Level Order Traversal from scratch?
+- [ ] Can I derive Right Side View as "one selected node per level"?
+- [ ] Can I explain why two non-null LCA child results make the current node the split point?
+- [ ] Can I separate "search for candidate root" from "exact tree comparison" in Subtree?
+- [ ] Can I explain recursive DFS vs iterative DFS vs BFS without treating recursion as synonymous with DFS?
+
+### Interview Articulation Template
 
 For recursive DFS:
 
-> My helper solves the problem for the subtree rooted at the current node. The base case is ___. I recursively obtain ___ from the left and ___ from the right. The current node then combines those results by ___. The helper returns ___ upward. Each node is visited ___ times, giving ___ time and `O(h)` recursion space.
+> My helper solves the problem for the subtree rooted at the current node. The base case is ___. I recursively obtain ___ from the left and ___ from the right. The current node then combines those results by ___. The helper returns ___ upward. Each node is visited ___ times (including any repeated matching), giving ___ time and ___ auxiliary space.
 
 For BFS:
 
