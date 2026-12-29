@@ -1,35 +1,23 @@
 # Heap / Priority Queue — Problem Walkthrough
 
-Use this file for revision after first attempting the problems independently.
+Use this file for revision after attempting the problems independently. Pseudocode follows the repository Java implementations. Heap contents in traces may be shown in sorted order for readability; only the root is guaranteed. Shared list nodes: [ListNode.java](ListNode.java).
 
-For traces below, heap contents may be displayed in sorted order for readability. A real heap is **not fully sorted**; only its root is guaranteed by the heap property.
-
-## Implemented files
-
-- [LastStoneWeight.java](LastStoneWeight.java)
-- [KthLargestElementInAnArray.java](KthLargestElementInAnArray.java)
-- [TopKFrequentElements.java](TopKFrequentElements.java)
-- [KClosestPointsToOrigin.java](KClosestPointsToOrigin.java)
-- [KthLargest.java](KthLargest.java)
-- [MergeKSortedLists.java](MergeKSortedLists.java)
-- [ListNode.java](ListNode.java)
-
----
+Assume valid problem inputs. The logarithm is written as `log(k + 1)` to include the constant-cost case k = 1; conventional shorthand is `log k` for k >= 2. Auxiliary space excludes returned output.
 
 ## 1. Last Stone Weight — LeetCode 1046
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Repeatedly smash the two heaviest stones. If they have equal weights, both disappear. Otherwise the heavier stone survives with weight equal to the difference. Return the last weight, or `0` when no stone remains.
 
-Repeatedly smash the two heaviest stones. If they have equal weights, both disappear. Otherwise the heavier stone survives with weight equal to the difference. Return the last weight, or `0` when no stone remains.
+Example:
 
 ```text
 stones = [2, 7, 4, 1, 8, 1]
 answer = 1
 ```
 
-### Brute force
+**Brute force**
 
 Sort, take the last two values, insert their difference when non-zero, then sort again.
 
@@ -44,7 +32,7 @@ repeat
 
 That is the heap clue.
 
-### Heap choice
+**Heap choice**
 
 Use a max-heap because each round needs the two largest remaining stones.
 
@@ -54,7 +42,7 @@ poll -> second largest
 offer(difference) when difference > 0
 ```
 
-### Trace
+**Trace**
 
 ```text
 initial stones: 2, 7, 4, 1, 8, 1
@@ -72,14 +60,35 @@ poll 1, poll 1 -> equal, offer nothing
 remaining: 1
 ```
 
-### Invariant
+**Invariant:** Before every iteration, the heap contains exactly the stones still alive and its root is the heaviest remaining stone.
 
-> Before every iteration, the heap contains exactly the stones still alive and its root is the heaviest remaining stone.
+**Pseudocode:**
 
-### Complexity
+```text
+function lastStoneWeight(stones):
+    maxHeap = empty max-heap
 
-- Time: `O(n log n)`.
-- Auxiliary space: `O(n)`.
+    for stone in stones:
+        maxHeap.offer(stone)
+
+    while maxHeap.size() > 1:
+        first = maxHeap.poll()
+        second = maxHeap.poll()
+        difference = first - second
+
+        if difference > 0:
+            maxHeap.offer(difference)
+
+    if maxHeap.isEmpty():
+        return 0
+    return maxHeap.peek()
+```
+
+**Java implementation:** [LastStoneWeight.java](LastStoneWeight.java).
+
+**Complexity:** `O(n log(n + 1))` time and `O(n)` auxiliary space.
+
+**Strong articulation:** “The available stones change after each smash. A max-heap lets me consume the two current largest and optionally insert their difference.”
 
 ---
 
@@ -87,9 +96,9 @@ remaining: 1
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Return the kth largest value in the array. Duplicates count as separate positions in sorted order.
 
-Return the kth largest value in the array. Duplicates count as separate positions in sorted order.
+Example:
 
 ```text
 nums = [3, 2, 1, 5, 6, 4]
@@ -105,7 +114,7 @@ Descending order would be:
 
 but the heap solution avoids sorting all `n` values.
 
-### Core idea
+**Core idea**
 
 Keep only the largest `k` values seen so far in a min-heap.
 
@@ -118,7 +127,7 @@ smallest among them = 5 = kth largest
 
 The root is both the answer threshold and the candidate that should be removed when a stronger value enters.
 
-### Trace
+**Trace**
 
 For `k = 2`:
 
@@ -133,14 +142,27 @@ For `k = 2`:
 
 Final root: `5`.
 
-### Invariant
+**Invariant:** After each value, the min-heap contains at most the largest `k` values seen so far. Once it has size `k`, the root is the kth largest among processed values.
 
-> After each value, the min-heap contains at most the largest `k` values seen so far. Once it has size `k`, the root is the kth largest among processed values.
+**Pseudocode:**
 
-### Complexity
+```text
+function findKthLargest(nums, k):
+    minHeap = empty min-heap
 
-- Time: `O(n log k)`.
-- Auxiliary space: `O(k)`.
+    for num in nums:
+        minHeap.offer(num)
+        if minHeap.size() > k:
+            minHeap.poll()
+
+    return minHeap.peek()
+```
+
+**Java implementation:** [KthLargestElementInAnArray.java](KthLargestElementInAnArray.java).
+
+**Complexity:** `O(n log(k + 1))` time and `O(k)` auxiliary space.
+
+**Strong articulation:** “I retain the largest k values, and the weakest retained value is the kth largest. A min-heap exposes precisely the value to evict.”
 
 ---
 
@@ -148,12 +170,12 @@ Final root: `5`.
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Return the `k` values with the highest frequencies.
 
-Return the `k` values with the highest frequencies.
+Example:
 
 ```text
-nums = [1, 3, 1, 2, 3, 1, 2, 4]
+nums = [1, 3, 1, 2, 3, 1, 2, 4, 2, 2]
 k = 2
 ```
 
@@ -161,14 +183,14 @@ Frequencies:
 
 ```text
 1 -> 3
-2 -> 2
+2 -> 4
 3 -> 2
 4 -> 1
 ```
 
-A valid answer contains `1` and either `2` or `3` when ties are allowed by the input/output contract.
+answer = [2, 1] (in any order).
 
-### Two phases
+**Two phases**
 
 Do not try to maintain final heap priorities while the frequency is still changing.
 
@@ -188,7 +210,7 @@ Each heap entry is a map entry:
 
 Priority comes from the frequency, not from the numerical value.
 
-### Example trace
+**Example trace**
 
 Using:
 
@@ -209,18 +231,41 @@ k = 2
 
 The final heap stores the two highest-frequency candidates.
 
-### Invariant
+**Invariant:** After processing each completed map entry, the heap contains at most the `k` highest-frequency candidates seen so far, and the root is the lowest-frequency candidate currently kept.
 
-> After processing each completed map entry, the heap contains at most the `k` highest-frequency candidates seen so far, and the root is the lowest-frequency candidate currently kept.
+**Pseudocode:**
 
-### Complexity
+```text
+function topKFrequent(nums, k):
+    // Step 1: Build the frequency map
+    frequency = empty map
+    for num in nums:
+        frequency.put(num, frequency.getOrDefault(num, 0) + 1)
 
-Let `m` be the number of distinct values.
+    // Step 2: Keep the k highest-frequency entries
+    minHeap = empty min-heap ordered by entry.frequency
 
-- Build frequency map: `O(n)`.
-- Heap processing: `O(m log k)`.
-- Total: `O(n + m log k)`.
-- Auxiliary space: `O(m + k)`.
+    for candidate in frequency.entrySet():
+        minHeap.offer(candidate)
+        if minHeap.size() > k:
+            minHeap.poll()
+
+    // Step 3: Return the retained keys
+    answer = new array of size minHeap.size()
+    index = 0
+
+    while not minHeap.isEmpty():
+        answer[index] = minHeap.poll().key
+        index++
+
+    return answer
+```
+
+**Java implementation:** [TopKFrequentElements.java](TopKFrequentElements.java).
+
+**Complexity:** Expected `O(n + m log(k + 1))` time for m distinct values; `O(m + k)` auxiliary space excluding output.
+
+**Strong articulation:** “First fix each value's frequency, then treat each map entry as one heap candidate. The smallest retained frequency is the eviction threshold.”
 
 ---
 
@@ -228,9 +273,9 @@ Let `m` be the number of distinct values.
 
 **Learning status:** Guided implementation.
 
-### Problem
+**Problem:** Given points `[x, y]`, return the `k` points closest to `(0,0)`.
 
-Given points `[x, y]`, return the `k` points closest to `(0,0)`.
+Example:
 
 ```text
 points = [[3,3], [5,-1], [-2,4]]
@@ -253,13 +298,13 @@ A valid answer is:
 
 The square root is unnecessary because it preserves ordering.
 
-### Heap choice
+**Heap choice**
 
 We want to keep the **smallest `k` distances**, so use a **max-heap of size `k`**.
 
 The root is the farthest point among the points currently being kept. When a better point arrives and the heap grows to `k + 1`, the farthest candidate is evicted.
 
-### Trace
+**Trace**
 
 For `k = 2`:
 
@@ -274,7 +319,7 @@ poll max -> remove 10
 kept distances: 8, 2
 ```
 
-### Safe comparator
+**Safe comparator**
 
 Heap entry:
 
@@ -290,14 +335,39 @@ x² + y²
 
 Use `long` arithmetic and `Long.compare` rather than subtracting computed distances.
 
-### Invariant
+**Invariant:** After every point, the max-heap contains at most the `k` closest points seen so far, while its root is the farthest currently kept point.
 
-> After every point, the max-heap contains at most the `k` closest points seen so far, while its root is the farthest currently kept point.
+**Pseudocode:**
 
-### Complexity
+```text
+function kClosest(points, k):
+    maxHeap = empty max-heap ordered by distanceSquared
 
-- Time: `O(n log k)`.
-- Auxiliary heap space: `O(k)`.
+    for point in points:
+        maxHeap.offer(point)
+        if maxHeap.size() > k:
+            maxHeap.poll()
+
+    answer = new array of size maxHeap.size()
+    index = 0
+
+    while not maxHeap.isEmpty():
+        answer[index] = maxHeap.poll()
+        index++
+
+    return answer
+
+function distanceSquared(point):
+    x = point[0] as long
+    y = point[1] as long
+    return x * x + y * y
+```
+
+**Java implementation:** [KClosestPointsToOrigin.java](KClosestPointsToOrigin.java).
+
+**Complexity:** `O(n log(k + 1))` time and `O(k)` auxiliary heap space excluding output.
+
+**Strong articulation:** “I keep the smallest k squared distances using a max-heap, whose root is the farthest retained point. The whole point is stored, not just its score.”
 
 ---
 
@@ -305,9 +375,9 @@ Use `long` arithmetic and `Long.compare` rather than subtracting computed distan
 
 **Learning status:** Independently implemented after concept discussion.
 
-### Problem
+**Problem:** Construct an object with `k` and initial values. Every call to `add(val)` inserts one new value and returns the current kth largest value.
 
-Construct an object with `k` and initial values. Every call to `add(val)` inserts one new value and returns the current kth largest value.
+Example:
 
 ```text
 k = 3
@@ -320,7 +390,7 @@ add(9)  -> 8
 add(4)  -> 8
 ```
 
-### New idea: persistent state
+**New idea: persistent state**
 
 Do not rebuild a heap from all historical values after each call.
 
@@ -341,7 +411,7 @@ if size > k:
 return peek()
 ```
 
-### Short trace
+**Short trace**
 
 With `k = 3`, the heap may represent:
 
@@ -359,15 +429,36 @@ kept: [5,8,10]
 peek -> 5
 ```
 
-### Invariant
+**Invariant:** The persistent min-heap contains up to k largest values seen in the stream. Once at least k values exist, its root is the kth largest.
 
-> The persistent min-heap contains the largest `k` values seen in the stream, and its root is the current kth largest.
+**Pseudocode:**
 
-### Complexity
+```text
+class KthLargest:
+    minHeap = empty min-heap
+    k = requested rank
 
-- Constructor: `O(n log k)`.
-- Each `add`: `O(log k)`.
-- Persistent auxiliary space: `O(k)`.
+    constructor(k, nums):
+        this.k = k
+
+        for num in nums:
+            minHeap.offer(num)
+            if minHeap.size() > k:
+                minHeap.poll()
+
+    function add(val):
+        minHeap.offer(val)
+        if minHeap.size() > k:
+            minHeap.poll()
+
+        return minHeap.peek()
+```
+
+**Java implementation:** [KthLargest.java](KthLargest.java).
+
+**Complexity:** Constructor `O(n log(k + 1))`; each add `O(log(k + 1))` amortized; persistent `O(k)` space.
+
+**Strong articulation:** “The object keeps its bounded heap between calls. After each valid add, the root gives the kth largest across all values seen so far.”
 
 ---
 
@@ -375,9 +466,9 @@ peek -> 5
 
 **Learning status:** Reference solution after guided reasoning.
 
-### Problem
+**Problem:** Merge `k` individually sorted linked lists into one globally sorted linked list.
 
-Merge `k` individually sorted linked lists into one globally sorted linked list.
+Example:
 
 ```text
 A: 1 -> 4 -> 5
@@ -391,11 +482,11 @@ Output:
 1 -> 1 -> 2 -> 3 -> 4 -> 4 -> 5 -> 6
 ```
 
-### Brute force
+**Brute force**
 
 Collect all node values, sort them, then build a new list. For `N` total nodes this is `O(N log N)` and needs `O(N)` additional collection storage.
 
-### Heap insight
+**Heap insight**
 
 Do not put all `N` nodes into the heap.
 
@@ -413,7 +504,7 @@ one active candidate per non-empty list
 
 Use a min-heap ordered by `ListNode.val`.
 
-### Trace
+**Trace**
 
 ```text
 heap candidates: 1(A), 1(B), 2(C)
@@ -439,7 +530,7 @@ offer 6(C)
 
 The heap itself need not be sorted. Every `poll()` only needs to return the smallest active candidate.
 
-### Result construction
+**Result construction**
 
 Use a linked-list dummy and tail:
 
@@ -451,17 +542,39 @@ dummy -> merged prefix
 
 Every polled node is attached after `tail`. If that node has a successor, the successor becomes the new candidate from the same source list.
 
-### Invariant
+**Invariant:** The heap contains exactly the first unmerged node from each non-exhausted input list, and `tail` points to the last node already committed to the merged output.
 
-> The heap contains exactly the first unmerged node from each non-exhausted input list, and `tail` points to the last node already committed to the merged output.
+**Pseudocode:**
 
-### Complexity
+```text
+function mergeKLists(lists):
+    // Step 1: Offer the head of every nonempty list
+    minHeap = empty min-heap ordered by node.val
 
-With `N` total nodes and at most `k` active list heads:
+    for node in lists:
+        if node != null:
+            minHeap.offer(node)
 
-- Time: `O(N log k)`.
-- Auxiliary heap space: `O(k)`.
-- The implementation reuses the existing list nodes.
+    // Step 2: Merge by choosing the smallest active head
+    dummy = new ListNode(0)
+    tail = dummy
+
+    while not minHeap.isEmpty():
+        smallest = minHeap.poll()
+        tail.next = smallest
+        tail = tail.next
+
+        if smallest.next != null:
+            minHeap.offer(smallest.next)
+
+    return dummy.next
+```
+
+**Java implementation:** [MergeKSortedLists.java](MergeKSortedLists.java).
+
+**Complexity:** `O(k + N log(k + 1))` time for k input lists and N total nodes, including the initial scan of empty lists; `O(k)` auxiliary heap space. Existing nodes are reused.
+
+**Strong articulation:** “Every sorted source exposes only its first unmerged node. Polling the smallest active head gives the next globally sorted node; its successor becomes eligible.”
 
 ---
 
@@ -484,7 +597,7 @@ No Java reference implementation is stored in this chapter yet so that the probl
 
 ---
 
-## Consolidated decision table
+## Cross-Problem Comparison
 
 | Problem | Heap entry | Heap type | Root represents |
 | --- | --- | --- | --- |
@@ -495,7 +608,7 @@ No Java reference implementation is stored in this chapter yet so that the probl
 | Kth Largest Stream | value | Persistent min-heap size `k` | Current kth largest |
 | Merge k Sorted Lists | `ListNode` | Min-heap size at most `k` | Smallest active list head |
 
-## Revision prompts
+## Final Revision Drill
 
 - Why is Last Stone Weight not just a one-time maximum problem?
 - Why does keeping the largest `k` use a min-heap?
