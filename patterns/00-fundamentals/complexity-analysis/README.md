@@ -22,13 +22,15 @@ V1 focuses on practical interview readiness for common easy and medium DSA probl
 | 01 | Complexity Fundamentals | Input size, operation counting, growth rates, Big O, simplification rules, best/average/worst cases, input/auxiliary/output/total space | Completed | [01-fundamentals.md](01-fundamentals.md) |
 | 02 | Big Omega and Big Theta | Lower and tight asymptotic bounds; distinction from execution cases | Optional — deferred | [02-big-omega-and-theta.md](02-big-omega-and-theta.md) |
 | 03 | Iterative Complexity | Sequential and nested loops, dependent bounds, logarithmic growth, multiple input variables, aggregate loop counting | Completed | [03-iterative-complexity.md](03-iterative-complexity.md) |
-| 04 | Recursive Complexity | Number of calls, work per call, recursion trees, basic recurrence relations, call-stack depth, memoization | Not started | `04-recursive-complexity.md` |
+| 04 | Recursive Complexity | Number of calls, work per call, recursion trees, basic recurrence relations, call-stack depth, memoization | Completed | [04-recursive-complexity.md](04-recursive-complexity.md) |
 | 05 | Space Complexity | Input/output space, auxiliary space, allocations, peak live memory, iterative vs. recursive space | Not started | `05-space-complexity.md` |
 | 06 | Practical Complexity Analysis | Java and Python collections and APIs, sorting, basic amortized analysis, mixed algorithms, time–space trade-offs, DSA patterns and independent assessment | Not started | `06-practical-analysis.md` |
 
-**Progress:** 2/5 mandatory modules completed (40%). Part 02 is optional and excluded from V1 completion.
+**Progress:** 3/5 mandatory modules completed (60%). Part 02 is optional and excluded from V1 completion.
 
-**Next required part:** 04 — Recursive Complexity.
+**Next required part:** 05 — Space Complexity.
+
+Revision follow-up: revisit the branching-recursion assessment in Part 04 (deferred).
 
 Module files will be created and linked here after each module is completed and reviewed.
 
