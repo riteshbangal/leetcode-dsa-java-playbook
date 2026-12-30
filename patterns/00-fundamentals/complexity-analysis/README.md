@@ -23,12 +23,12 @@ V1 focuses on practical interview readiness for common easy and medium DSA probl
 | 02 | Big Omega and Big Theta | Lower and tight asymptotic bounds; distinction from execution cases | Optional — deferred | [02-big-omega-and-theta.md](02-big-omega-and-theta.md) |
 | 03 | Iterative Complexity | Sequential and nested loops, dependent bounds, logarithmic growth, multiple input variables, aggregate loop counting | Completed | [03-iterative-complexity.md](03-iterative-complexity.md) |
 | 04 | Recursive Complexity | Number of calls, work per call, recursion trees, basic recurrence relations, call-stack depth, memoization | Completed | [04-recursive-complexity.md](04-recursive-complexity.md) |
-| 05 | Space Complexity | Input/output space, auxiliary space, allocations, peak live memory, iterative vs. recursive space | Not started | `05-space-complexity.md` |
+| 05 | Space Complexity | Input/output space, auxiliary space, allocations, peak live memory, iterative vs. recursive space | Completed | [05-space-complexity.md](05-space-complexity.md) |
 | 06 | Practical Complexity Analysis | Java and Python collections and APIs, sorting, basic amortized analysis, mixed algorithms, time–space trade-offs, DSA patterns and independent assessment | Not started | `06-practical-analysis.md` |
 
-**Progress:** 3/5 mandatory modules completed (60%). Part 02 is optional and excluded from V1 completion.
+**Progress:** 4/5 mandatory modules completed (80%). Part 02 is optional and excluded from V1 completion.
 
-**Next required part:** 05 — Space Complexity.
+**Next required part:** 06 — Practical Complexity Analysis.
 
 Revision follow-up: revisit the branching-recursion assessment in Part 04 (deferred).
 
