@@ -24,15 +24,15 @@ V1 focuses on practical interview readiness for common easy and medium DSA probl
 | 03 | Iterative Complexity | Sequential and nested loops, dependent bounds, logarithmic growth, multiple input variables, aggregate loop counting | Completed | [03-iterative-complexity.md](03-iterative-complexity.md) |
 | 04 | Recursive Complexity | Number of calls, work per call, recursion trees, basic recurrence relations, call-stack depth, memoization | Completed | [04-recursive-complexity.md](04-recursive-complexity.md) |
 | 05 | Space Complexity | Input/output space, auxiliary space, allocations, peak live memory, iterative vs. recursive space | Completed | [05-space-complexity.md](05-space-complexity.md) |
-| 06 | Practical Complexity Analysis | Java and Python collections and APIs, sorting, basic amortized analysis, mixed algorithms, time–space trade-offs, DSA patterns and independent assessment | Not started | `06-practical-analysis.md` |
+| 06 | Practical Complexity Analysis | Java and Python collections and APIs, sorting, basic amortized analysis, mixed algorithms, time–space trade-offs, DSA patterns and independent assessment | Completed | [06-practical-analysis.md](06-practical-analysis.md) |
 
-**Progress:** 4/5 mandatory modules completed (80%). Part 02 is optional and excluded from V1 completion.
+**Progress:** 5/5 mandatory modules completed (100%). Part 02 is optional and excluded from V1 completion.
 
-**Next required part:** 06 — Practical Complexity Analysis.
+**V1 status:** All mandatory learning topics covered; additional independent assessments and revision remain available for practice.
 
-Revision follow-up: revisit the branching-recursion assessment in Part 04 (deferred).
+Revision follow-up (deferred): Part 04 branching recursion, Part 05 final assessment and Part 06 mixed practical assessment. Part 02 (Big Omega and Big Theta) remains optional.
 
-Module files will be created and linked here after each module is completed and reviewed.
+All V1 module notes are linked above. Future extensions can be added as needed.
 
 ## Reusable analysis framework
 
